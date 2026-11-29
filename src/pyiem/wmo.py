@@ -129,7 +129,7 @@ def _condition_text(text: str) -> str:
 class WMOProduct:
     """Base class for Products with a WMO Header."""
 
-    def __init__(self, text: str, utcnow: datetime | None):
+    def __init__(self, text: str, utcnow: datetime | None = None):
         """Constructor."""
         self.warnings = []
         # Maintain the original text minus the null byte
