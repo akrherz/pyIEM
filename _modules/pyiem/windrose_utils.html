@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pyiem.windrose_utils &#8212; pyIEM 1.29.0.post12+g21fc2a8b5</title>
+    <title>pyiem.windrose_utils &#8212; pyIEM 1.29.0.post16+gc2e33731c</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1fe81b5f"></script>
+    <script src="../../_static/documentation_options.js?v=0aaa7109"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/pyiem/windrose_utils';</script>
@@ -47,8 +47,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.29.0.post12+g21fc2a8b5" />
-    <meta name="docbuild:last-update" content="Nov 28, 2026"/>
+  <meta name="docsearch:version" content="1.29.0.post16+gc2e33731c" />
+    <meta name="docbuild:last-update" content="Nov 29, 2026"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -116,7 +116,7 @@
   
   
   
-    <p class="title logo__title">pyIEM 1.29.0.post12+g21fc2a8b5</p>
+    <p class="title logo__title">pyIEM 1.29.0.post16+gc2e33731c</p>
   
 </a></div>
     
@@ -546,8 +546,8 @@
 <span class="sd">      pandas.DataFrame of the data</span>
 <span class="sd">    """</span>
     <span class="n">rlimiter</span> <span class="o">=</span> <span class="s2">""</span>
-    <span class="n">sts</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sts"</span><span class="p">)</span>
-    <span class="n">ets</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ets"</span><span class="p">)</span>
+    <span class="n">sts</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">=</span> <span class="n">kwargs</span><span class="p">[</span><span class="s2">"sts"</span><span class="p">]</span>
+    <span class="n">ets</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">=</span> <span class="n">kwargs</span><span class="p">[</span><span class="s2">"ets"</span><span class="p">]</span>
     <span class="n">database</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"database"</span><span class="p">,</span> <span class="s2">"asos"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">database</span> <span class="o">==</span> <span class="s2">"asos"</span><span class="p">:</span>
         <span class="n">rlimiter</span> <span class="o">=</span> <span class="s2">" and report_type = 3 "</span>
@@ -656,7 +656,7 @@
         <span class="k">return</span> <span class="s2">"No Data Found"</span>
     <span class="n">wu</span> <span class="o">=</span> <span class="n">WINDUNITS</span><span class="p">[</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"units"</span><span class="p">,</span> <span class="s2">"mph"</span><span class="p">)]</span>
     <span class="n">bins</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"bins"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">bins</span><span class="p">,</span> <span class="s2">"units"</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">bins</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">bins</span><span class="p">,</span> <span class="s2">"units"</span><span class="p">):</span>
         <span class="n">bins</span> <span class="o">=</span> <span class="n">wu</span><span class="p">[</span><span class="s2">"bins"</span><span class="p">]</span> <span class="o">*</span> <span class="n">wu</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"level"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">bins</span> <span class="o">=</span> <span class="n">RAOB_BINS</span><span class="p">[</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"units"</span><span class="p">,</span> <span class="s2">"mph"</span><span class="p">)]</span> <span class="o">*</span> <span class="n">wu</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span>
@@ -752,16 +752,6 @@
     <span class="n">wu</span> <span class="o">=</span> <span class="n">WINDUNITS</span><span class="p">[</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"units"</span><span class="p">,</span> <span class="s2">"mph"</span><span class="p">)]</span>
     <span class="c1"># Filters the missing values</span>
     <span class="n">df2</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"drct"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">]</span>
-    <span class="n">direction</span> <span class="o">=</span> <span class="n">df2</span><span class="p">[</span><span class="s2">"drct"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="n">mpunits</span><span class="p">(</span><span class="s2">"degree"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="s2">"speed"</span> <span class="ow">in</span> <span class="n">df2</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-        <span class="n">speed</span> <span class="o">=</span> <span class="n">df2</span><span class="p">[</span><span class="s2">"speed"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="n">wu</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">speed</span> <span class="o">=</span> <span class="n">df2</span><span class="p">[</span><span class="s2">"sknt"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="n">mpunits</span><span class="p">(</span><span class="s2">"knots"</span><span class="p">)</span>
-    <span class="n">bins</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"bins"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">bins</span><span class="p">,</span> <span class="s2">"units"</span><span class="p">):</span>
-        <span class="n">bins</span> <span class="o">=</span> <span class="n">wu</span><span class="p">[</span><span class="s2">"bins"</span><span class="p">]</span> <span class="o">*</span> <span class="n">wu</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span>
-        <span class="k">if</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"level"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">bins</span> <span class="o">=</span> <span class="n">RAOB_BINS</span><span class="p">[</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"units"</span><span class="p">,</span> <span class="s2">"mph"</span><span class="p">)]</span> <span class="o">*</span> <span class="n">wu</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">df2</span><span class="o">.</span><span class="n">index</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">5</span><span class="p">:</span>
         <span class="n">wp</span> <span class="o">=</span> <span class="n">WindrosePlot</span><span class="p">()</span>
         <span class="n">wp</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
@@ -772,6 +762,16 @@
             <span class="n">transform</span><span class="o">=</span><span class="n">wp</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="n">wp</span><span class="o">.</span><span class="n">fig</span>
+    <span class="n">direction</span> <span class="o">=</span> <span class="n">df2</span><span class="p">[</span><span class="s2">"drct"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="n">mpunits</span><span class="p">(</span><span class="s2">"degree"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"speed"</span> <span class="ow">in</span> <span class="n">df2</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+        <span class="n">speed</span> <span class="o">=</span> <span class="n">df2</span><span class="p">[</span><span class="s2">"speed"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="n">wu</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">speed</span> <span class="o">=</span> <span class="n">df2</span><span class="p">[</span><span class="s2">"sknt"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="n">mpunits</span><span class="p">(</span><span class="s2">"knots"</span><span class="p">)</span>
+    <span class="n">bins</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"bins"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">bins</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">bins</span><span class="p">,</span> <span class="s2">"units"</span><span class="p">):</span>
+        <span class="n">bins</span> <span class="o">=</span> <span class="n">wu</span><span class="p">[</span><span class="s2">"bins"</span><span class="p">]</span> <span class="o">*</span> <span class="n">wu</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"level"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">bins</span> <span class="o">=</span> <span class="n">RAOB_BINS</span><span class="p">[</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"units"</span><span class="p">,</span> <span class="s2">"mph"</span><span class="p">)]</span> <span class="o">*</span> <span class="n">wu</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span>
     <span class="n">pc</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"plot_convention"</span><span class="p">,</span> <span class="n">PLOT_CONVENTION_FROM</span><span class="p">)</span>
     <span class="n">wp</span> <span class="o">=</span> <span class="n">plot</span><span class="p">(</span>
         <span class="n">direction</span><span class="p">,</span>

@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pyiem.models.mcd &#8212; pyIEM 1.29.0.post12+g21fc2a8b5</title>
+    <title>pyiem.models.mcd &#8212; pyIEM 1.29.0.post16+gc2e33731c</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=1fe81b5f"></script>
+    <script src="../../../_static/documentation_options.js?v=0aaa7109"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/pyiem/models/mcd';</script>
@@ -47,8 +47,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.29.0.post12+g21fc2a8b5" />
-    <meta name="docbuild:last-update" content="Nov 28, 2026"/>
+  <meta name="docsearch:version" content="1.29.0.post16+gc2e33731c" />
+    <meta name="docbuild:last-update" content="Nov 29, 2026"/>
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -116,7 +116,7 @@
   
   
   
-    <p class="title logo__title">pyIEM 1.29.0.post12+g21fc2a8b5</p>
+    <p class="title logo__title">pyIEM 1.29.0.post16+gc2e33731c</p>
   
 </a></div>
     
@@ -453,7 +453,7 @@
   <h1>Source code for pyiem.models.mcd</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Storage of MCD stuff."""</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
 
@@ -461,9 +461,9 @@
 <div class="viewcode-block" id="MostProbableTags">
 <a class="viewcode-back" href="../../../api/pyiem.models.mcd.html#pyiem.models.mcd.MostProbableTags">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">MostProbableTags</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">hail</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Hail"</span><span class="p">)</span>
-    <span class="n">tornado</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Tornado"</span><span class="p">)</span>
-    <span class="n">gust</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Wind Gust"</span><span class="p">)</span></div>
+    <span class="n">hail</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Hail"</span><span class="p">)]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">tornado</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Tornado"</span><span class="p">)]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">gust</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Wind Gust"</span><span class="p">)]</span> <span class="o">=</span> <span class="kc">None</span></div>
 
 </pre></div>
 

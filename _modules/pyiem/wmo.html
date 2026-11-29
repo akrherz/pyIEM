@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pyiem.wmo &#8212; pyIEM 1.29.0.post12+g21fc2a8b5</title>
+    <title>pyiem.wmo &#8212; pyIEM 1.29.0.post16+gc2e33731c</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1fe81b5f"></script>
+    <script src="../../_static/documentation_options.js?v=0aaa7109"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/pyiem/wmo';</script>
@@ -47,8 +47,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.29.0.post12+g21fc2a8b5" />
-    <meta name="docbuild:last-update" content="Nov 28, 2026"/>
+  <meta name="docsearch:version" content="1.29.0.post16+gc2e33731c" />
+    <meta name="docbuild:last-update" content="Nov 29, 2026"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -116,7 +116,7 @@
   
   
   
-    <p class="title logo__title">pyIEM 1.29.0.post12+g21fc2a8b5</p>
+    <p class="title logo__title">pyIEM 1.29.0.post16+gc2e33731c</p>
   
 </a></div>
     
@@ -456,7 +456,6 @@
 <span class="c1"># Be frugal with the imports to keep speed and memory down!</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span><span class="p">,</span> <span class="n">timezone</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">zoneinfo</span><span class="w"> </span><span class="kn">import</span> <span class="n">ZoneInfo</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyiem.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">TextProductException</span>
@@ -588,28 +587,27 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">WMOProduct</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Base class for Products with a WMO Header."""</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">utcnow</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">datetime</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">utcnow</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Constructor."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="c1"># Maintain the original text minus the null byte</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\x00</span><span class="s2">"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
         <span class="c1"># This is where opinionated things happen</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">unixtext</span> <span class="o">=</span> <span class="n">_condition_text</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">wmo</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">ddhhmm</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">bbb</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">wmo</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ddhhmm</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">bbb</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">afos</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="c1"># A potentially localized timestamp</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">valid</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="c1"># The WMO header based timestamp</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">wmo_valid</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">utcnow</span> <span class="o">=</span> <span class="n">utcnow</span>
         <span class="k">if</span> <span class="n">utcnow</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">utcnow</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="c1"># make sure this is actualing in UTC</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">utcnow</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">utcnow</span><span class="o">.</span><span class="n">astimezone</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
+            <span class="c1"># make sure this is actually in UTC</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">utcnow</span> <span class="o">=</span> <span class="n">utcnow</span><span class="o">.</span><span class="n">astimezone</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">z</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">tz</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">parse_wmo</span><span class="p">()</span>
@@ -646,6 +644,8 @@
 <span class="w">        </span><span class="sd">"""Parse things related to the WMO header"""</span>
         <span class="c1"># The conditioning step in init should ensure this works</span>
         <span class="n">search</span> <span class="o">=</span> <span class="n">WMO_RE</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">unixtext</span><span class="p">[:</span><span class="mi">100</span><span class="p">])</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">search</span><span class="p">:</span>
+            <span class="k">return</span>
         <span class="n">gdict</span> <span class="o">=</span> <span class="n">search</span><span class="o">.</span><span class="n">groupdict</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">wmo</span> <span class="o">=</span> <span class="n">gdict</span><span class="p">[</span><span class="s2">"ttaaii"</span><span class="p">]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="n">gdict</span><span class="p">[</span><span class="s2">"cccc"</span><span class="p">]</span>
@@ -664,7 +664,7 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">wmo</span> <span class="o">+=</span> <span class="s2">"00"</span></div>
 
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_parse_valid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">provided_utcnow</span><span class="p">:</span> <span class="n">datetime</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_parse_valid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">provided_utcnow</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">|</span> <span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Figure out the timestamp of this product.</span>
 
 <span class="sd">        Args:</span>
@@ -700,7 +700,7 @@
                     <span class="sa">f</span><span class="s2">"Invalid timestamp [</span><span class="si">{</span><span class="s1">' '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tokens</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">}</span><span class="s2">] found in "</span>
                     <span class="sa">f</span><span class="s2">"product [</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">wmo</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="si">}</span><span class="s2">] header"</span>
                 <span class="p">)</span>
-                <span class="k">raise</span> <span class="n">TextProductException</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">msg</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exp</span>
+                <span class="k">raise</span> <span class="n">TextProductException</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">,</span> <span class="n">msg</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exp</span>
 
             <span class="c1"># Set the utcnow based on what we found by looking at the header</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">utcnow</span> <span class="o">=</span> <span class="n">valid</span>
@@ -708,13 +708,14 @@
         <span class="c1"># Search out the WMO header, this had better always be there</span>
         <span class="c1"># We only care about the first hit in the file, searching from top</span>
         <span class="c1"># Take the first hit, ignore others</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">wmo_valid</span> <span class="o">=</span> <span class="n">ddhhmm2datetime</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ddhhmm</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">utcnow</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">ddhhmm</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">wmo_valid</span> <span class="o">=</span> <span class="n">ddhhmm2datetime</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ddhhmm</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">utcnow</span><span class="p">)</span>
 
         <span class="c1"># we can do no better</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">valid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">wmo_valid</span>
 
         <span class="c1"># If we don't find anything, lets default to now, its the best</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">tokens</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">tokens</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">wmo_valid</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">z</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">tz</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">valid</span> <span class="o">=</span> <span class="n">date_tokens2datetime</span><span class="p">(</span><span class="n">tokens</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
         <span class="c1"># We want to forgive two easy situations</span>
