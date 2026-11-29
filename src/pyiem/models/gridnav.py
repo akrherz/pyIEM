@@ -1,6 +1,6 @@
 """Grid Navigation Metadata."""
 
-from typing import Optional, Union, cast
+from typing import Annotated, Union, cast
 
 import numpy as np
 from affine import Affine
@@ -22,42 +22,58 @@ class CartesianGridNavigation(BaseModel):
         default="EPSG:4326",
         description="The coordinate reference system of the grid",
     )
-    left_edge: float = Field(
-        default=...,
-        description="The left edge of the grid in projection units",
-    )
-    bottom_edge: float = Field(
-        default=...,
-        description="The bottom edge of the grid in projection units",
-    )
-    top_edge: Optional[float] = Field(
-        default=None,
-        description="The top edge of the grid in projection units",
-    )
-    right_edge: Optional[float] = Field(
-        default=None,
-        description="The right edge of the grid in projection units",
-    )
-    dx: Optional[float] = Field(
-        default=None,
-        description="The grid cell width in projection units",
-        gt=0,
-    )
-    dy: Optional[float] = Field(
-        default=None,
-        description="The grid cell height in projection units",
-        gt=0,
-    )
-    nx: Optional[int] = Field(
-        default=None,
-        description="The number of grid cells in the x direction",
-        gt=0,
-    )
-    ny: Optional[int] = Field(
-        default=None,
-        description="The number of grid cells in the y direction",
-        gt=0,
-    )
+    left_edge: Annotated[
+        float,
+        Field(
+            description="The left edge of the grid in projection units",
+        ),
+    ]
+    bottom_edge: Annotated[
+        float,
+        Field(
+            description="The bottom edge of the grid in projection units",
+        ),
+    ]
+    top_edge: Annotated[
+        float | None,
+        Field(
+            description="The top edge of the grid in projection units",
+        ),
+    ] = None
+    right_edge: Annotated[
+        float | None,
+        Field(
+            description="The right edge of the grid in projection units",
+        ),
+    ] = None
+    dx: Annotated[
+        float | None,
+        Field(
+            description="The grid cell width in projection units",
+            gt=0,
+        ),
+    ] = None
+    dy: Annotated[
+        float | None,
+        Field(
+            description="The grid cell height in projection units",
+            gt=0,
+        ),
+    ] = None
+    nx: Annotated[
+        int | None,
+        Field(
+            description="The number of grid cells in the x direction",
+            gt=0,
+        ),
+    ] = None
+    ny: Annotated[
+        int | None,
+        Field(
+            description="The number of grid cells in the y direction",
+            gt=0,
+        ),
+    ] = None
 
     @property
     def x_points(self) -> np.ndarray:
@@ -95,7 +111,9 @@ class CartesianGridNavigation(BaseModel):
     @property
     def right(self) -> float:
         """The centroid of the right most grid cell."""
-        return self.right_edge - (cast(float, self.dx) / 2.0)
+        if self.right_edge is None or self.dx is None:
+            raise ValueError("right_edge or dx is not defined")
+        return self.right_edge - self.dx / 2.0
 
     @property
     def bottom(self) -> float:
@@ -105,7 +123,9 @@ class CartesianGridNavigation(BaseModel):
     @property
     def top(self) -> float:
         """The centroid of the top most grid cell."""
-        return cast(float, self.top_edge) - (cast(float, self.dy) / 2.0)
+        if self.top_edge is None or self.dy is None:
+            raise ValueError("top_edge or dy is not defined")
+        return self.top_edge - self.dy / 2.0
 
     @property
     def affine(self):
@@ -168,9 +188,7 @@ class CartesianGridNavigation(BaseModel):
 
         return values
 
-    def find_ij(
-        self, lon: float, lat: float
-    ) -> tuple[Optional[int], Optional[int]]:
+    def find_ij(self, lon: float, lat: float) -> tuple[int | None, int | None]:
         """Find the grid cell that contains the given lon/lat (EPSG: 4326)."""
         x, y = Proj(self.crs)(lon, lat)  # skipcq
         if (
