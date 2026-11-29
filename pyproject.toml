@@ -80,6 +80,11 @@ lint.preview = true
 [tool.flake8]
 ignore = [ "W503", "E203" ]
 
+[tool.pyrefly]
+project-includes = [
+  "**/*.py*",
+]
+
 [tool.pytest]
 ini_options.markers = [
   "mpl_image_compare",

@@ -3,8 +3,6 @@
 This is heavily weighted to what IEMRE is doing.
 """
 
-from typing import Optional
-
 import numpy as np
 from affine import Affine
 
@@ -54,7 +52,7 @@ for _dom, meta in DOMAINS.items():
 
 def find_ij(
     lon: float, lat: float, domain: str = "conus"
-) -> tuple[Optional[int], Optional[int]]:
+) -> tuple[int | None, int | None]:
     """Find the grid cell for the provided lon/lat"""
     _meta = DOMAINS[domain]
     if (

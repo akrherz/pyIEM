@@ -3,7 +3,6 @@
 # Be frugal with the imports to keep speed and memory down!
 import re
 from datetime import datetime, timedelta, timezone
-from typing import Optional
 from zoneinfo import ZoneInfo
 
 from pyiem.exceptions import TextProductException
@@ -130,28 +129,27 @@ def _condition_text(text: str) -> str:
 class WMOProduct:
     """Base class for Products with a WMO Header."""
 
-    def __init__(self, text: str, utcnow: Optional[datetime] = None):
+    def __init__(self, text: str, utcnow: datetime | None):
         """Constructor."""
         self.warnings = []
         # Maintain the original text minus the null byte
         self.text = text.replace("\x00", "")
         # This is where opinionated things happen
         self.unixtext = _condition_text(self.text)
-        self.source = None
-        self.wmo = None
-        self.ddhhmm = None
-        self.bbb = None
+        self.source: str | None = None
+        self.wmo: str | None = None
+        self.ddhhmm: str | None = None
+        self.bbb: str | None = None
         self.afos = None
         # A potentially localized timestamp
         self.valid = None
         # The WMO header based timestamp
         self.wmo_valid = None
-        self.utcnow = utcnow
         if utcnow is None:
             self.utcnow = datetime.now(timezone.utc)
         else:
-            # make sure this is actualing in UTC
-            self.utcnow = self.utcnow.astimezone(timezone.utc)
+            # make sure this is actually in UTC
+            self.utcnow = utcnow.astimezone(timezone.utc)
         self.z = None
         self.tz = None
         self.parse_wmo()
@@ -180,6 +178,8 @@ class WMOProduct:
         """Parse things related to the WMO header"""
         # The conditioning step in init should ensure this works
         search = WMO_RE.search(self.unixtext[:100])
+        if not search:
+            return
         gdict = search.groupdict()
         self.wmo = gdict["ttaaii"]
         self.source = gdict["cccc"]
@@ -197,7 +197,7 @@ class WMOProduct:
                 )
             self.wmo += "00"
 
-    def _parse_valid(self, provided_utcnow: datetime):
+    def _parse_valid(self, provided_utcnow: datetime | None):
         """Figure out the timestamp of this product.
 
         Args:
@@ -233,7 +233,7 @@ class WMOProduct:
                     f"Invalid timestamp [{' '.join(tokens[0])}] found in "
                     f"product [{self.wmo} {self.source}] header"
                 )
-                raise TextProductException(self.source[1:], msg) from exp
+                raise TextProductException(self.source, msg) from exp
 
             # Set the utcnow based on what we found by looking at the header
             self.utcnow = valid
@@ -241,13 +241,14 @@ class WMOProduct:
         # Search out the WMO header, this had better always be there
         # We only care about the first hit in the file, searching from top
         # Take the first hit, ignore others
-        self.wmo_valid = ddhhmm2datetime(self.ddhhmm, self.utcnow)
+        if self.ddhhmm:
+            self.wmo_valid = ddhhmm2datetime(self.ddhhmm, self.utcnow)
 
         # we can do no better
         self.valid = self.wmo_valid
 
         # If we don't find anything, lets default to now, its the best
-        if not tokens:
+        if not tokens or self.wmo_valid is None:
             return
         self.z, self.tz, self.valid = date_tokens2datetime(tokens[0])
         # We want to forgive two easy situations

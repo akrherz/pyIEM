@@ -93,8 +93,8 @@ def _get_data(station, **kwargs):
       pandas.DataFrame of the data
     """
     rlimiter = ""
-    sts = kwargs.get("sts")
-    ets = kwargs.get("ets")
+    sts: datetime = kwargs["sts"]
+    ets: datetime = kwargs["ets"]
     database = kwargs.get("database", "asos")
     if database == "asos":
         rlimiter = " and report_type = 3 "
@@ -202,7 +202,7 @@ def _make_textresult(station, df, **kwargs):
     if df.empty:
         return "No Data Found"
     wu = WINDUNITS[kwargs.get("units", "mph")]
-    bins = kwargs.get("bins")
+    bins = kwargs["bins"]
     if not hasattr(bins, "units"):
         bins = wu["bins"] * wu["units"]
         if kwargs.get("level") is not None:
@@ -304,7 +304,7 @@ def _make_plot(station, df, **kwargs):
         speed = df2["speed"].values * wu["units"]
     else:
         speed = df2["sknt"].values * mpunits("knots")
-    bins = kwargs.get("bins")
+    bins = kwargs["bins"]
     if not hasattr(bins, "units"):
         bins = wu["bins"] * wu["units"]
         if kwargs.get("level") is not None:

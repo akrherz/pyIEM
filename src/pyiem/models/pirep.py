@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from enum import Enum
-from typing import Optional
+from typing import Annotated
 
 from pydantic import BaseModel, Field
 
@@ -21,18 +21,20 @@ class Priority(str, Enum):
 class PilotReport(BaseModel):
     """A Pilot Report."""
 
-    base_loc: Optional[str] = None
-    flight_level: Optional[int] = Field(
-        default=None,
-        description="The flight level of the aircraft in feet.",
-        gt=0,
-        lt=100000,  # 100k feet, arb
-    )
-    text: Optional[str] = None
-    priority: Optional[Priority] = None
-    latitude: Optional[float] = None
-    longitude: Optional[float] = None
-    valid: Optional[datetime] = None
-    cwsu: Optional[str] = None
-    aircraft_type: Optional[str] = None
+    base_loc: str | None = None
+    flight_level: Annotated[
+        int | None,
+        Field(
+            description="The flight level of the aircraft in feet.",
+            gt=0,
+            lt=100000,  # 100k feet, arb
+        ),
+    ] = None
+    text: str | None = None
+    priority: Priority | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    valid: datetime | None = None
+    cwsu: str | None = None
+    aircraft_type: str | None = None
     is_duplicate: bool = False

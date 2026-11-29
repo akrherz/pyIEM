@@ -1,12 +1,9 @@
 """Data Model for GAIRMET."""
 
-# pylint: disable=too-few-public-methods
 from datetime import datetime
-from typing import List, Optional
+from typing import List
 
 from pydantic import BaseModel, ConfigDict, Field
-
-# third party
 from shapely.geometry import MultiLineString, Polygon
 
 
@@ -32,7 +29,7 @@ class FreezingLevelRecord(BaseModel):
     gml_id: str
     valid_at: datetime
     geom: MultiLineString
-    level: Optional[int] = None
+    level: int | None = None
     lower_level: int
     upper_level: int
 

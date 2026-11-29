@@ -1,11 +1,8 @@
 """Data Model for CWA."""
 
-# pylint: disable=too-few-public-methods
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
-
-# third party
 from shapely.geometry import Polygon
 
 

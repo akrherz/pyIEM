@@ -1,7 +1,7 @@
 """Support library for the IEM Reanalysis code."""
 
 from datetime import datetime, timezone
-from typing import Optional, Tuple
+from typing import Tuple
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -134,13 +134,13 @@ def set_grids(valid, ds, table: str | None = None, domain: str = "conus"):
         on.  Usually dynamically computed.
       domain (str,optional): IEMRE domain to save data to
     """
-    table = Identifier(table if table is not None else get_table(valid))
+    dbtable = Identifier(table if table is not None else get_table(valid))
     dom = DOMAINS[domain]
     pgconn = get_dbconn(d2l(domain))
     cursor = pgconn.cursor()
     # Do we currently have database entries?
     cursor.execute(
-        SQL("SELECT valid from {} WHERE valid = %s LIMIT 1").format(table),
+        SQL("SELECT valid from {} WHERE valid = %s LIMIT 1").format(dbtable),
         (valid,),
     )
     if cursor.rowcount == 0:
@@ -148,7 +148,7 @@ def set_grids(valid, ds, table: str | None = None, domain: str = "conus"):
         cursor.execute(
             SQL(
                 "insert into {}(gid, valid) select gid, %s from iemre_grid"
-            ).format(table),
+            ).format(dbtable),
             (valid,),
         )
         cursor.close()
@@ -156,14 +156,14 @@ def set_grids(valid, ds, table: str | None = None, domain: str = "conus"):
         # NB: whatever reason, postgresql is having a hard time with the query
         # plan on these newly inserted rows, so we force a vacuum analyze
         pgconn.autocommit = True
-        pgconn.execute(SQL("VACUUM ANALYZE {}").format(table))
+        pgconn.execute(SQL("VACUUM ANALYZE {}").format(dbtable))
         pgconn.autocommit = False
         cursor = pgconn.cursor()
 
     # Now we do our update.
     query = SQL("update {} set {} where valid = %s and gid = %s").format(
-        table,
-        SQL(",".join(f"{col} = %s" for col in ds)),
+        dbtable,
+        SQL(",".join(f"{col} = %s" for col in ds)),  # type: ignore
     )
 
     # Implementation notes: seems quite fast
@@ -217,7 +217,7 @@ def get_grids(
             use_columns.append(row[0])  # noqa
     colsql = ",".join(use_columns)
     cursor.execute(
-        f"SELECT (gid / %s)::int as y, gid %% %s as x, {colsql} "
+        f"SELECT (gid / %s)::int as y, gid %% %s as x, {colsql} "  # type: ignore
         f"from {table} WHERE valid = %s",
         (dom["nx"], dom["nx"], valid),
     )
@@ -268,8 +268,7 @@ def daily_offset(ts):
     base = ts.replace(
         month=1, day=1, hour=0, minute=0, second=0, microsecond=0
     )
-    days = (ts - base).days
-    return int(days)
+    return (ts - base).days
 
 
 def hourly_offset(dtobj):
@@ -292,7 +291,7 @@ def hourly_offset(dtobj):
 
 def find_ij(
     lon: float, lat: float, domain: str = "conus"
-) -> Tuple[Optional[int], Optional[int]]:
+) -> Tuple[int | None, int | None]:
     """Return the i, j grid indices (based 0) for given lat/lon."""
     dom = DOMAINS[domain]
     if (
@@ -309,7 +308,7 @@ def find_ij(
     return i, j
 
 
-def get_domain(lon: float, lat: float) -> Optional[str]:
+def get_domain(lon: float, lat: float) -> str | None:
     """Compute the domain that contains the given point."""
     for domain, dom in DOMAINS.items():
         if (
@@ -320,10 +319,10 @@ def get_domain(lon: float, lat: float) -> Optional[str]:
     return None
 
 
-def get_gid(lon, lat, domain: str = "conus") -> Optional[int]:
+def get_gid(lon, lat, domain: str = "conus") -> int | None:
     """Compute the grid id for the given location."""
     i, j = find_ij(lon, lat, domain)
-    if i is None:
+    if i is None or j is None:
         return None
     return j * DOMAINS[domain]["nx"] + i
 
