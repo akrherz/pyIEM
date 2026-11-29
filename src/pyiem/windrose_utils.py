@@ -202,8 +202,8 @@ def _make_textresult(station, df, **kwargs):
     if df.empty:
         return "No Data Found"
     wu = WINDUNITS[kwargs.get("units", "mph")]
-    bins = kwargs["bins"]
-    if not hasattr(bins, "units"):
+    bins = kwargs.get("bins")
+    if bins is None or not hasattr(bins, "units"):
         bins = wu["bins"] * wu["units"]
         if kwargs.get("level") is not None:
             bins = RAOB_BINS[kwargs.get("units", "mph")] * wu["units"]
@@ -299,16 +299,6 @@ def _make_plot(station, df, **kwargs):
     wu = WINDUNITS[kwargs.get("units", "mph")]
     # Filters the missing values
     df2 = df[df["drct"] >= 0]
-    direction = df2["drct"].values * mpunits("degree")
-    if "speed" in df2.columns:
-        speed = df2["speed"].values * wu["units"]
-    else:
-        speed = df2["sknt"].values * mpunits("knots")
-    bins = kwargs["bins"]
-    if not hasattr(bins, "units"):
-        bins = wu["bins"] * wu["units"]
-        if kwargs.get("level") is not None:
-            bins = RAOB_BINS[kwargs.get("units", "mph")] * wu["units"]
     if len(df2.index) < 5:
         wp = WindrosePlot()
         wp.ax.text(
@@ -319,6 +309,16 @@ def _make_plot(station, df, **kwargs):
             transform=wp.ax.transAxes,
         )
         return wp.fig
+    direction = df2["drct"].values * mpunits("degree")
+    if "speed" in df2.columns:
+        speed = df2["speed"].values * wu["units"]
+    else:
+        speed = df2["sknt"].values * mpunits("knots")
+    bins = kwargs.get("bins")
+    if bins is None or not hasattr(bins, "units"):
+        bins = wu["bins"] * wu["units"]
+        if kwargs.get("level") is not None:
+            bins = RAOB_BINS[kwargs.get("units", "mph")] * wu["units"]
     pc = kwargs.get("plot_convention", PLOT_CONVENTION_FROM)
     wp = plot(
         direction,
