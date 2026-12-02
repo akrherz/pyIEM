@@ -95,9 +95,18 @@ class ObservationData(UserDict):
 
     def __setitem__(self, key: str, item: Any) -> None:
         """Set item with bounds checking."""
-        if key in VALUE_BOUNDS:
-            floor, ceiling = VALUE_BOUNDS[key]
-            item = bounded(item, floor, ceiling)
+        if item is None:
+            self.data[key] = item
+            return
+        # Ensure that forced and conditional values are within bounds
+        # KeyError is "free" with modern python
+        lookup_key = key.removeprefix("force_").removesuffix("_cond")
+        try:
+            floor, ceiling = VALUE_BOUNDS[lookup_key]
+        except KeyError:
+            self.data[key] = item
+            return
+        item = bounded(item, floor, ceiling)
         self.data[key] = item
 
 
@@ -119,8 +128,14 @@ def get_summary_table(valid):
     return f"summary_{valid.year}"
 
 
-def summary_update(txn, data):
+def summary_update(txn, data: UserDict[str, Any]) -> int:
     """Updates the summary table and returns affected rows.
+
+    - For data entries prefixed by `null_`, they force a database update to
+      that null value.
+    - For data entries prefixed by `force_`, they are taken verbatim without
+      consideration of previous values or computed metrics.  Note that you can
+      not force `null` entries with this, use `null_` denoted above.
 
     Args:
       txn (psycopg.transaction)
@@ -138,47 +153,62 @@ def summary_update(txn, data):
         else " date(%(valid)s at time zone %(tzname)s) "
     )
     sql = f"""UPDATE {table} s SET
-    max_water_tmpf = coalesce(%(max_water_tmpf)s,
+    max_water_tmpf = coalesce(%(force_max_water_tmpf)s,
         greatest(max_water_tmpf, %(water_tmpf)s)),
-    min_water_tmpf = coalesce(%(min_water_tmpf)s,
+    min_water_tmpf = coalesce(%(force_min_water_tmpf)s,
         least(min_water_tmpf, %(water_tmpf)s)),
-    max_tmpf = coalesce(%(max_tmpf)s,
+    max_tmpf = coalesce(%(force_max_tmpf)s,
         greatest(max_tmpf, %(max_tmpf_cond)s, %(tmpf)s)),
-    max_dwpf = coalesce(%(max_dwpf)s,
+    max_dwpf = coalesce(%(force_max_dwpf)s,
         greatest(max_dwpf, %(dwpf)s)),
-    min_tmpf = coalesce(%(min_tmpf)s,
+    min_tmpf = coalesce(%(force_min_tmpf)s,
         least(min_tmpf, %(min_tmpf_cond)s, %(tmpf)s)),
-    min_dwpf = coalesce(%(min_dwpf)s, least(min_dwpf, %(dwpf)s)),
-    min_feel = coalesce(%(min_feel)s, least(min_feel, %(feel)s)),
-    max_feel = coalesce(%(max_feel)s, greatest(max_feel, %(feel)s)),
-    max_sknt = greatest(%(max_sknt)s, max_sknt, %(sknt)s),
-    max_gust = greatest(%(max_gust)s, max_gust, %(gust)s),
-    max_sknt_ts = CASE WHEN %(sknt)s > max_sknt or %(max_sknt)s > max_sknt
+    min_dwpf = coalesce(%(force_min_dwpf)s,
+        least(min_dwpf, %(dwpf)s)),
+    min_feel = coalesce(%(force_min_feel)s,
+        least(min_feel, %(feel)s)),
+    max_feel = coalesce(%(force_max_feel)s,
+        greatest(max_feel, %(feel)s)),
+    avg_feel = coalesce(%(force_avg_feel)s, %(avg_feel)s, avg_feel),
+    max_sknt = coalesce(%(force_max_sknt)s,
+        greatest(%(max_sknt)s, max_sknt, %(sknt)s)),
+    max_gust = coalesce(%(force_max_gust)s,
+        greatest(%(max_gust)s, max_gust, %(gust)s)),
+    max_sknt_ts = coalesce(%(force_max_sknt_ts)s,
+        CASE WHEN %(sknt)s > max_sknt or %(max_sknt)s > max_sknt
             or (max_sknt is null and %(sknt)s > 0)
             THEN coalesce(%(max_sknt_ts)s, %(valid)s)::timestamptz
-            ELSE max_sknt_ts END,
-    max_gust_ts = CASE WHEN %(gust)s > max_gust or %(max_gust)s > max_gust
+            ELSE max_sknt_ts END),
+    max_gust_ts = coalesce(%(force_max_gust_ts)s,
+        CASE WHEN %(gust)s > max_gust or %(max_gust)s > max_gust
             or (max_gust is null and %(gust)s > 0)
             THEN coalesce(%(max_gust_ts)s, %(valid)s)::timestamptz
-            ELSE max_gust_ts END,
-    pday = coalesce(%(pday)s, pday),
-    pmonth = coalesce(%(pmonth)s, pmonth),
-    snow = coalesce(%(snow)s, snow),
-    snowd = coalesce(%(snowd)s, snowd),
-    snoww = coalesce(%(snoww)s, snoww),
-    max_drct = coalesce(%(max_drct)s, max_drct),
-    max_srad = greatest(%(max_srad)s, %(srad)s, max_srad),
-    coop_tmpf = coalesce(%(coop_tmpf)s, coop_tmpf),
-    coop_valid = coalesce(%(coop_valid)s, coop_valid),
-    et_inch = %(et_inch)s,
-    report = coalesce(%(report)s, report),
-    max_rh = greatest(%(max_rh)s, %(relh)s, max_rh),
-    min_rh = least(%(min_rh)s, %(relh)s, min_rh),
-    max_rstage = greatest(%(max_rstage)s, %(rstage)s, max_rstage),
-    min_rstage = least(%(min_rstage)s, %(rstage)s, min_rstage),
-    srad_mj = coalesce(%(srad_mj)s, srad_mj),
-    avg_sknt = coalesce(%(avg_sknt)s, avg_sknt),
-    vector_avg_drct = coalesce(%(vector_avg_drct)s, vector_avg_drct)
+            ELSE max_gust_ts END),
+    pday = coalesce(%(force_pday)s, %(pday)s, pday),
+    pmonth = coalesce(%(force_pmonth)s, %(pmonth)s, pmonth),
+    snow = coalesce(%(force_snow)s, %(snow)s, snow),
+    snowd = coalesce(%(force_snowd)s, %(snowd)s, snowd),
+    snoww = coalesce(%(force_snoww)s, %(snoww)s, snoww),
+    max_drct = coalesce(%(force_max_drct)s, %(max_drct)s, max_drct),
+    max_srad = coalesce(%(force_max_srad)s,
+        greatest(%(max_srad)s, %(srad)s, max_srad)),
+    coop_tmpf = coalesce(%(force_coop_tmpf)s, %(coop_tmpf)s, coop_tmpf),
+    coop_valid = coalesce(%(force_coop_valid)s, %(coop_valid)s, coop_valid),
+    et_inch = coalesce(%(force_et_inch)s, %(et_inch)s, et_inch),
+    report = coalesce(%(force_report)s, %(report)s, report),
+    max_rh = coalesce(%(force_max_rh)s,
+        greatest(%(max_rh)s, %(relh)s, max_rh)),
+    min_rh = coalesce(%(force_min_rh)s,
+        least(%(min_rh)s, %(relh)s, min_rh)),
+    avg_rh = coalesce(%(force_avg_rh)s, %(avg_rh)s, avg_rh),
+    max_rstage = coalesce(%(force_max_rstage)s,
+        greatest(%(max_rstage)s, %(rstage)s, max_rstage)),
+    min_rstage = coalesce(%(force_min_rstage)s,
+        least(%(min_rstage)s, %(rstage)s, min_rstage)),
+    srad_mj = coalesce(%(force_srad_mj)s, %(srad_mj)s, srad_mj),
+    avg_sknt = coalesce(%(force_avg_sknt)s, %(avg_sknt)s, avg_sknt),
+    vector_avg_drct = coalesce(%(force_vector_avg_drct)s,
+        %(vector_avg_drct)s, vector_avg_drct)
     WHERE s.iemid = %(iemid)s and s.day = {dateconst}
     """
     txn.execute(sql, data)
