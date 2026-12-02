@@ -241,7 +241,7 @@ def test_nodata(iemob):
 
 
 def test_hardcoded_maxtmpf(iemob):
-    """Do we do the right thing when max_tmpf is set."""
+    """Do we do the right thing when force_max_tmpf is set."""
     iemob.ob.data["tmpf"] = 55
     assert iemob.ob.save(iemob.cursor, skip_current=True)
     # in the database max_tmpf should be 55 now
@@ -254,7 +254,7 @@ def test_hardcoded_maxtmpf(iemob):
     )
     assert iemob.cursor.fetchone()["max_tmpf"] == 55
     # setting max_tmpf to 54 should update it too
-    iemob.ob.data["max_tmpf"] = 54
+    iemob.ob.data["force_max_tmpf"] = 54
     assert iemob.ob.save(iemob.cursor)
     iemob.cursor.execute(
         """
@@ -268,7 +268,7 @@ def test_hardcoded_maxtmpf(iemob):
 
 def test_setting_null(iemob):
     """Test setting a null value into the database after a real value."""
-    iemob.ob.data["max_tmpf"] = 55
+    iemob.ob.data["force_max_tmpf"] = 55
     iemob.ob.save(iemob.cursor)
     iemob.cursor.execute(
         """SELECT max_tmpf from summary_2015
