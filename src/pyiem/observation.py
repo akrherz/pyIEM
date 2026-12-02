@@ -209,7 +209,8 @@ class Observation:
     ):
         """
         Constructor for the Observation.  The argument `valid` is required
-        and either an `iemid` or a `station` + `network`.
+        and either an `iemid` or a `station` + `network`.  The fastest path
+        is to provide both the `iemid` and `tzname`.
 
         Args:
           station (str): Station identifier
@@ -247,11 +248,11 @@ class Observation:
             }
         )
 
-    def load(self, txn):
+    def load(self, txn) -> bool:
         """
         Load the current observation for this site and time
         """
-        if not self.compute_iemid(txn):
+        if not self.compute_iemid_and_tzname(txn):
             return False
         table = get_summary_table(self.data["valid"])
         if self.data["_isdaily"]:
@@ -261,8 +262,8 @@ class Observation:
             )
         else:
             sql = (
-                f"SELECT * from current c, {table} s WHERE s.iemid = c.iemid "
-                "and s.iemid = %(iemid)s and "
+                f"SELECT * from current c, {table} s WHERE "
+                "s.iemid = c.iemid and s.iemid = %(iemid)s and "
                 "s.day = date(%(valid)s at time zone %(tzname)s) and "
                 "c.valid = %(valid)s"
             )
@@ -326,16 +327,17 @@ class Observation:
                 200.0,
             )
 
-    def compute_iemid(self, txn):
-        """Load in what our metadata is to save future queries"""
+    def compute_iemid_and_tzname(self, txn):
+        """Load in what our metadata is to save future queries."""
         # Require iemid and tzname be set
-        if None not in [self.data["iemid"], self.data["tzname"]]:
+        if self.data["iemid"] is not None and self.data["tzname"] is not None:
             return True
+        sql = " id = %(station)s and network = %(network)s "
+        # Account for this potential combo
+        if self.data["iemid"] is not None and self.data["tzname"] is None:
+            sql = " iemid = %(iemid)s "
         txn.execute(
-            """
-        SELECT iemid, tzname from stations where id = %(station)s and
-        network = %(network)s
-        """,
+            f"SELECT iemid, tzname from stations where {sql}",
             self.data,
         )
         if txn.rowcount == 0:
@@ -345,7 +347,9 @@ class Observation:
         self.data["tzname"] = row["tzname"]
         return True
 
-    def save(self, txn, force_current_log=False, skip_current=False):
+    def save(
+        self, txn, force_current_log: bool = False, skip_current: bool = False
+    ) -> bool:
         """
         Save this observation to the database via a psycopg transaction
         @param txn is a psycopg transaction
@@ -356,7 +360,7 @@ class Observation:
         table.  This is useful for partial obs
         @return: boolean if this updated one row each
         """
-        if not self.compute_iemid(txn):
+        if not self.compute_iemid_and_tzname(txn):
             return False
         self.calc()
         # Update current table
