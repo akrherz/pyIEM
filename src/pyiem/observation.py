@@ -51,6 +51,7 @@ VALUE_BOUNDS = {
     "pmonth": (0, 500.0),  # meh
     "snow": (0, 200.0),
     "snowd": (0, 2000.0),
+    "snoww": (0, 500.0),
     "et_inch": (0.0, 10.0),
 }
 
