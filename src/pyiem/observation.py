@@ -3,7 +3,7 @@
 import math
 import warnings
 from collections import UserDict
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -91,12 +91,12 @@ class ObservationData(UserDict):
         """Return None for missing keys."""
         return self.data.get(key, None)
 
-    def __setitem__(self, key: str, value: Any) -> None:
+    def __setitem__(self, key: str, item: Any) -> None:
         """Set item with bounds checking."""
         if key in VALUE_BOUNDS:
             floor, ceiling = VALUE_BOUNDS[key]
-            value = bounded(value, floor, ceiling)
-        self.data[key] = value
+            item = bounded(item, floor, ceiling)
+        self.data[key] = item
 
 
 def get_summary_table(valid):
@@ -201,15 +201,16 @@ class Observation:
     # NB: Keep positional argment order to limit API breakage
     def __init__(
         self,
-        station: str = None,
-        network: str = None,
-        valid: datetime = None,
-        iemid: int = None,
-        tzname: str = None,
+        station: str | None = None,
+        network: str | None = None,
+        valid: date | datetime | pd.Timestamp | np.datetime64 | None = None,
+        iemid: int | None = None,
+        tzname: str | None = None,
     ):
         """
-        Constructor for the Observation.  Note you need to provide either
-        a iemid + tzname or a station + network.
+        Constructor for the Observation.  The argument `valid` is required
+        and either an `iemid` or a `station` + `network`.  The fastest path
+        is to provide both the `iemid` and `tzname`.
 
         Args:
           station (str): Station identifier
@@ -218,6 +219,12 @@ class Observation:
           iemid (int): IEM internal identifier
           tzname (str): time zone string
         """
+        if valid is None or (
+            iemid is None and (station is None or network is None)
+        ):
+            raise ValueError(
+                "Provide valid and (iemid or (station + network))"
+            )
         # This is somewhat hacky to ensure that we *only* get date objects
         # to trigger the isdaily logic
         isdaily = valid.__class__.__name__ == "date"
@@ -227,8 +234,8 @@ class Observation:
             )
             if isinstance(valid, np.datetime64):
                 valid = pd.Timestamp(valid).to_pydatetime()
-            valid = valid.replace(tzinfo=timezone.utc)
-        self.data: dict[str, Any] = ObservationData()
+            valid = valid.replace(tzinfo=UTC)  # type: ignore
+        self.data: UserDict[str, Any] = ObservationData()
         self.data.update(
             {
                 "station": station,
@@ -241,11 +248,11 @@ class Observation:
             }
         )
 
-    def load(self, txn):
+    def load(self, txn) -> bool:
         """
         Load the current observation for this site and time
         """
-        if not self.compute_iemid(txn):
+        if not self.compute_iemid_and_tzname(txn):
             return False
         table = get_summary_table(self.data["valid"])
         if self.data["_isdaily"]:
@@ -255,8 +262,8 @@ class Observation:
             )
         else:
             sql = (
-                f"SELECT * from current c, {table} s WHERE s.iemid = c.iemid "
-                "and s.iemid = %(iemid)s and "
+                f"SELECT * from current c, {table} s WHERE "
+                "s.iemid = c.iemid and s.iemid = %(iemid)s and "
                 "s.day = date(%(valid)s at time zone %(tzname)s) and "
                 "c.valid = %(valid)s"
             )
@@ -320,16 +327,17 @@ class Observation:
                 200.0,
             )
 
-    def compute_iemid(self, txn):
-        """Load in what our metadata is to save future queries"""
+    def compute_iemid_and_tzname(self, txn):
+        """Load in what our metadata is to save future queries."""
         # Require iemid and tzname be set
-        if None not in [self.data["iemid"], self.data["tzname"]]:
+        if self.data["iemid"] is not None and self.data["tzname"] is not None:
             return True
+        sql = " id = %(station)s and network = %(network)s "
+        # Account for this potential combo
+        if self.data["iemid"] is not None and self.data["tzname"] is None:
+            sql = " iemid = %(iemid)s "
         txn.execute(
-            """
-        SELECT iemid, tzname from stations where id = %(station)s and
-        network = %(network)s
-        """,
+            f"SELECT iemid, tzname from stations where {sql}",
             self.data,
         )
         if txn.rowcount == 0:
@@ -339,7 +347,9 @@ class Observation:
         self.data["tzname"] = row["tzname"]
         return True
 
-    def save(self, txn, force_current_log=False, skip_current=False):
+    def save(
+        self, txn, force_current_log: bool = False, skip_current: bool = False
+    ) -> bool:
         """
         Save this observation to the database via a psycopg transaction
         @param txn is a psycopg transaction
@@ -350,7 +360,7 @@ class Observation:
         table.  This is useful for partial obs
         @return: boolean if this updated one row each
         """
-        if not self.compute_iemid(txn):
+        if not self.compute_iemid_and_tzname(txn):
             return False
         self.calc()
         # Update current table

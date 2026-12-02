@@ -1,10 +1,9 @@
 """Test Observation"""
 
-# pylint: disable=redefined-outer-name
-import datetime
 import random
 import string
 import warnings
+from datetime import date, datetime, timedelta
 
 import numpy as np
 import pandas as pd
@@ -22,6 +21,91 @@ class blah:
     ob = None
     conn = None
     cursor = None
+
+
+@pytest.fixture
+def iemob():
+    """Database."""
+    res = blah()
+    ts = utc(2015, 9, 1, 1, 0)
+    sid = "".join(
+        random.choice(string.ascii_uppercase + string.digits) for _ in range(7)
+    )
+    res.iemid = 0 - random.randint(0, 1000)
+    res.ob = observation.Observation(sid, "FAKE", ts)
+    res.conn, res.cursor = get_dbconnc("iem")
+    # Create fake station, so we can create fake entry in summary
+    # and current tables
+    res.cursor.execute(
+        "INSERT into stations(id, network, iemid, tzname) "
+        "VALUES (%s, 'FAKE', %s, 'UTC')",
+        (sid, res.iemid),
+    )
+    res.cursor.execute(
+        "INSERT into current(iemid, valid) VALUES (%s, '2015-09-01 00:00+00')",
+        (res.iemid,),
+    )
+    res.cursor.execute(
+        "INSERT into summary_2015(iemid, day) VALUES (%s, '2015-09-01')",
+        (res.iemid,),
+    )
+    return res
+
+
+def test_iemid_without_tzname():
+    """Test what happens if only iemid is provided and no tzname."""
+    fake_iemid = 0 - random.randint(0, 1000)
+    conn, cursor = get_dbconnc("iem")
+    fake_station = "".join(
+        random.choice(string.ascii_uppercase + string.digits) for _ in range(7)
+    )
+    cursor.execute(
+        "INSERT into stations(id, network, iemid, tzname) "
+        "VALUES (%s, 'FAKE', %s, 'UTC')",
+        (fake_station, fake_iemid),
+    )
+    cursor.execute(
+        "INSERT into current(iemid, valid, tmpf) "
+        "VALUES (%s, '2015-09-01 17:00+00', 67)",
+        (fake_iemid,),
+    )
+    cursor.execute(
+        "INSERT into summary_2015(iemid, day) VALUES (%s, '2015-09-01')",
+        (fake_iemid,),
+    )
+    ob = observation.Observation(
+        iemid=fake_iemid, valid=datetime(2015, 9, 1, 12)
+    )
+    assert not ob.load(cursor)
+    assert ob.data["tmpf"] is None
+
+    ob = observation.Observation(
+        iemid=fake_iemid,
+        valid=utc(2015, 9, 1, 17),
+        tzname="America/Chicago",
+    )
+    assert ob.load(cursor)
+    assert ob.data["tmpf"] == 67
+
+
+def test_invalid_callers():
+    """Test that we get ValueErrors when called incorrectly."""
+    errmsg = "Provide valid and (iemid or (station + network))"
+    with pytest.raises(ValueError) as err:
+        observation.Observation(None, None, None)
+    assert errmsg in str(err.value)
+
+    with pytest.raises(ValueError) as err:
+        observation.Observation(valid=utc())
+    assert errmsg in str(err.value)
+
+    with pytest.raises(ValueError) as err:
+        observation.Observation(valid=utc(), station="XXX")
+    assert errmsg in str(err.value)
+
+    with pytest.raises(ValueError) as err:
+        observation.Observation(valid=utc(), network="XXX")
+    assert errmsg in str(err.value)
 
 
 def test_gigo_converted_to_none():
@@ -53,12 +137,27 @@ def test_numpy_datetime64():
 
 def test_date_isdaily():
     """Test that providing a date triggers the isdaily logic."""
-    ts = datetime.date(2020, 12, 30)
+    ts = date(2020, 12, 30)
     with warnings.catch_warnings(record=True) as w:
-        ob = observation.Observation("XXX", "XXX", ts)
+        ob = observation.Observation(iemid=-1, valid=ts, tzname="UTC")
     assert not w
     assert ob.data["_isdaily"] is True
+    conn, cursor = get_dbconnc("iem")
+    assert not ob.load(cursor)
     assert ob.data["valid"] == ts
+
+
+def test_isdaily_creates_summary_entry(iemob):
+    """Test that providing a date triggers the creation of a summary entry."""
+    ob = observation.Observation(
+        iemid=iemob.iemid, valid=date(2020, 12, 30), tzname="UTC"
+    )
+    assert ob.save(iemob.cursor)
+    iemob.cursor.execute(
+        "select * from summary_2020 where iemid = %s and day = %s",
+        (iemob.iemid, date(2020, 12, 30)),
+    )
+    assert iemob.cursor.rowcount == 1
 
 
 def test_pandas_timestamp():
@@ -124,40 +223,11 @@ def test_gh623_feelslike_without_wind():
     assert ob.data["feel"] is None
 
 
-@pytest.fixture
-def iemob():
-    """Database."""
-    res = blah()
-    ts = utc(2015, 9, 1, 1, 0)
-    sid = "".join(
-        random.choice(string.ascii_uppercase + string.digits) for _ in range(7)
-    )
-    res.iemid = 0 - random.randint(0, 1000)
-    res.ob = observation.Observation(sid, "FAKE", ts)
-    res.conn, res.cursor = get_dbconnc("iem")
-    # Create fake station, so we can create fake entry in summary
-    # and current tables
-    res.cursor.execute(
-        "INSERT into stations(id, network, iemid, tzname) "
-        "VALUES (%s, 'FAKE', %s, 'UTC')",
-        (sid, res.iemid),
-    )
-    res.cursor.execute(
-        "INSERT into current(iemid, valid) VALUES (%s, '2015-09-01 00:00+00')",
-        (res.iemid,),
-    )
-    res.cursor.execute(
-        "INSERT into summary_2015(iemid, day) VALUES (%s, '2015-09-01')",
-        (res.iemid,),
-    )
-    return res
-
-
 def test_notz():
     """Test that we warn when there is no timezone set."""
     msg = "tzinfo is not set on valid, defaulting to UTC"
     with pytest.warns(UserWarning, match=msg):
-        observation.Observation("Z", "Z", datetime.datetime(2000, 1, 1))
+        observation.Observation("Z", "Z", datetime(2000, 1, 1))
 
 
 def test_nodata(iemob):
@@ -223,7 +293,7 @@ def test_newdate(iemob):
     iemob.ob.data["valid"] = iemob.ob.data["valid"].replace(day=2)
     assert iemob.ob.save(iemob.cursor) is True
 
-    tomorrow = datetime.date.today() + datetime.timedelta(days=2)
+    tomorrow = date.today() + timedelta(days=2)
     iemob.ob.data["valid"] = iemob.ob.data["valid"].replace(
         year=tomorrow.year, month=tomorrow.month, day=tomorrow.day
     )
@@ -241,6 +311,7 @@ def test_null(iemob):
     assert iemob.ob.data["dwpf"] is None
     iemob.ob.data["relh"] = 50
     iemob.ob.save(iemob.cursor)
+    assert iemob.ob.data["dwpf"] is not None
     assert abs(iemob.ob.data["dwpf"] - 36.71) < 0.2
     iemob.cursor.execute(
         """SELECT max_tmpf from summary_2015
@@ -270,6 +341,6 @@ def test_which_table():
     """See that we get back the right summary table."""
     f = observation.get_summary_table
     assert f(None) == "summary"
-    assert f(datetime.date(2019, 1, 1)) == "summary"
-    assert f(datetime.datetime(2019, 1, 1)) == "summary"
-    assert f(datetime.date(2019, 4, 1)) == "summary_2019"
+    assert f(date(2019, 1, 1)) == "summary"
+    assert f(datetime(2019, 1, 1)) == "summary"
+    assert f(date(2019, 4, 1)) == "summary_2019"

@@ -19,6 +19,8 @@ All notable changes to this library are documented in this file.
 
 - Allow for NCEI IGRA2 file with `99` as the hour value, but a release time
   provided.
+- Improve/fix typing with `observation.Observation` and raise `ValueError` on
+  incorrectly provided arguments.
 - Improve windrose hour label in the case of upper air plots.
 
 ## **1.29.0** (20 Nov 2026)
