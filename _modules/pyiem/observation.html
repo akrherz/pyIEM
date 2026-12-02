@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pyiem.observation &#8212; pyIEM 1.29.0.post18+g6da700518</title>
+    <title>pyiem.observation &#8212; pyIEM 1.29.0.post22+g686ea2cb3</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=98532b81"></script>
+    <script src="../../_static/documentation_options.js?v=3e87f488"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/pyiem/observation';</script>
@@ -47,8 +47,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.29.0.post18+g6da700518" />
-    <meta name="docbuild:last-update" content="Dec 01, 2026"/>
+  <meta name="docsearch:version" content="1.29.0.post22+g686ea2cb3" />
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -116,7 +116,7 @@
   
   
   
-    <p class="title logo__title">pyIEM 1.29.0.post18+g6da700518</p>
+    <p class="title logo__title">pyIEM 1.29.0.post22+g686ea2cb3</p>
   
 </a></div>
     
@@ -456,7 +456,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">UserDict</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span><span class="p">,</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span><span class="p">,</span> <span class="n">timezone</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC</span><span class="p">,</span> <span class="n">date</span><span class="p">,</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">zoneinfo</span><span class="w"> </span><span class="kn">import</span> <span class="n">ZoneInfo</span>
 
@@ -554,12 +554,12 @@
 
 <div class="viewcode-block" id="ObservationData.__setitem__">
 <a class="viewcode-back" href="../../api/pyiem.observation.html#pyiem.observation.ObservationData.__setitem__">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__setitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__setitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Set item with bounds checking."""</span>
         <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">VALUE_BOUNDS</span><span class="p">:</span>
             <span class="n">floor</span><span class="p">,</span> <span class="n">ceiling</span> <span class="o">=</span> <span class="n">VALUE_BOUNDS</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="n">bounded</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">floor</span><span class="p">,</span> <span class="n">ceiling</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span></div>
+            <span class="n">item</span> <span class="o">=</span> <span class="n">bounded</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">floor</span><span class="p">,</span> <span class="n">ceiling</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">item</span></div>
 </div>
 
 
@@ -674,15 +674,16 @@
     <span class="c1"># NB: Keep positional argment order to limit API breakage</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">station</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">network</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">valid</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">iemid</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">tzname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">station</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">network</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">valid</span><span class="p">:</span> <span class="n">date</span> <span class="o">|</span> <span class="n">datetime</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">datetime64</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">iemid</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">tzname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Constructor for the Observation.  Note you need to provide either</span>
-<span class="sd">        a iemid + tzname or a station + network.</span>
+<span class="sd">        Constructor for the Observation.  The argument `valid` is required</span>
+<span class="sd">        and either an `iemid` or a `station` + `network`.  The fastest path</span>
+<span class="sd">        is to provide both the `iemid` and `tzname`.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">          station (str): Station identifier</span>
@@ -691,6 +692,12 @@
 <span class="sd">          iemid (int): IEM internal identifier</span>
 <span class="sd">          tzname (str): time zone string</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">valid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span>
+            <span class="n">iemid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="n">station</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">network</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"Provide valid and (iemid or (station + network))"</span>
+            <span class="p">)</span>
         <span class="c1"># This is somewhat hacky to ensure that we *only* get date objects</span>
         <span class="c1"># to trigger the isdaily logic</span>
         <span class="n">isdaily</span> <span class="o">=</span> <span class="n">valid</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"date"</span>
@@ -700,8 +707,8 @@
             <span class="p">)</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">valid</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">datetime64</span><span class="p">):</span>
                 <span class="n">valid</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">valid</span><span class="p">)</span><span class="o">.</span><span class="n">to_pydatetime</span><span class="p">()</span>
-            <span class="n">valid</span> <span class="o">=</span> <span class="n">valid</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tzinfo</span><span class="o">=</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">ObservationData</span><span class="p">()</span>
+            <span class="n">valid</span> <span class="o">=</span> <span class="n">valid</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tzinfo</span><span class="o">=</span><span class="n">UTC</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">:</span> <span class="n">UserDict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">ObservationData</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"station"</span><span class="p">:</span> <span class="n">station</span><span class="p">,</span>
@@ -716,11 +723,11 @@
 
 <div class="viewcode-block" id="Observation.load">
 <a class="viewcode-back" href="../../api/pyiem.observation.html#pyiem.observation.Observation.load">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">txn</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">txn</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Load the current observation for this site and time</span>
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">compute_iemid</span><span class="p">(</span><span class="n">txn</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">compute_iemid_and_tzname</span><span class="p">(</span><span class="n">txn</span><span class="p">):</span>
             <span class="k">return</span> <span class="kc">False</span>
         <span class="n">table</span> <span class="o">=</span> <span class="n">get_summary_table</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="s2">"valid"</span><span class="p">])</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="s2">"_isdaily"</span><span class="p">]:</span>
@@ -730,8 +737,8 @@
             <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">sql</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"SELECT * from current c, </span><span class="si">{</span><span class="n">table</span><span class="si">}</span><span class="s2"> s WHERE s.iemid = c.iemid "</span>
-                <span class="s2">"and s.iemid = </span><span class="si">%(iemid)s</span><span class="s2"> and "</span>
+                <span class="sa">f</span><span class="s2">"SELECT * from current c, </span><span class="si">{</span><span class="n">table</span><span class="si">}</span><span class="s2"> s WHERE "</span>
+                <span class="s2">"s.iemid = c.iemid and s.iemid = </span><span class="si">%(iemid)s</span><span class="s2"> and "</span>
                 <span class="s2">"s.day = date(</span><span class="si">%(valid)s</span><span class="s2"> at time zone </span><span class="si">%(tzname)s</span><span class="s2">) and "</span>
                 <span class="s2">"c.valid = </span><span class="si">%(valid)s</span><span class="s2">"</span>
             <span class="p">)</span>
@@ -799,18 +806,19 @@
             <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="Observation.compute_iemid">
-<a class="viewcode-back" href="../../api/pyiem.observation.html#pyiem.observation.Observation.compute_iemid">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">compute_iemid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">txn</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Load in what our metadata is to save future queries"""</span>
+<div class="viewcode-block" id="Observation.compute_iemid_and_tzname">
+<a class="viewcode-back" href="../../api/pyiem.observation.html#pyiem.observation.Observation.compute_iemid_and_tzname">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">compute_iemid_and_tzname</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">txn</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Load in what our metadata is to save future queries."""</span>
         <span class="c1"># Require iemid and tzname be set</span>
-        <span class="k">if</span> <span class="kc">None</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="s2">"iemid"</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="s2">"tzname"</span><span class="p">]]:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="s2">"iemid"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="s2">"tzname"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">True</span>
+        <span class="n">sql</span> <span class="o">=</span> <span class="s2">" id = </span><span class="si">%(station)s</span><span class="s2"> and network = </span><span class="si">%(network)s</span><span class="s2"> "</span>
+        <span class="c1"># Account for this potential combo</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="s2">"iemid"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="s2">"tzname"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">sql</span> <span class="o">=</span> <span class="s2">" iemid = </span><span class="si">%(iemid)s</span><span class="s2"> "</span>
         <span class="n">txn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
-<span class="w">            </span><span class="sd">"""</span>
-<span class="sd">        SELECT iemid, tzname from stations where id = %(station)s and</span>
-<span class="sd">        network = %(network)s</span>
-<span class="sd">        """</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"SELECT iemid, tzname from stations where </span><span class="si">{</span><span class="n">sql</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">if</span> <span class="n">txn</span><span class="o">.</span><span class="n">rowcount</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
@@ -823,7 +831,9 @@
 
 <div class="viewcode-block" id="Observation.save">
 <a class="viewcode-back" href="../../api/pyiem.observation.html#pyiem.observation.Observation.save">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">txn</span><span class="p">,</span> <span class="n">force_current_log</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">skip_current</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">txn</span><span class="p">,</span> <span class="n">force_current_log</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">skip_current</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Save this observation to the database via a psycopg transaction</span>
 <span class="sd">        @param txn is a psycopg transaction</span>
@@ -834,7 +844,7 @@
 <span class="sd">        table.  This is useful for partial obs</span>
 <span class="sd">        @return: boolean if this updated one row each</span>
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">compute_iemid</span><span class="p">(</span><span class="n">txn</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">compute_iemid_and_tzname</span><span class="p">(</span><span class="n">txn</span><span class="p">):</span>
             <span class="k">return</span> <span class="kc">False</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">calc</span><span class="p">()</span>
         <span class="c1"># Update current table</span>
