@@ -174,16 +174,16 @@ def summary_update(txn, data: UserDict[str, Any]) -> int:
         greatest(%(max_sknt)s, max_sknt, %(sknt)s)),
     max_gust = coalesce(%(force_max_gust)s,
         greatest(%(max_gust)s, max_gust, %(gust)s)),
-    max_sknt_ts = CASE WHEN %(sknt)s > max_sknt or %(max_sknt)s > max_sknt
+    max_sknt_ts = coalesce(%(force_max_sknt_ts)s,
+        CASE WHEN %(sknt)s > max_sknt or %(max_sknt)s > max_sknt
             or (max_sknt is null and %(sknt)s > 0)
-            THEN coalesce(%(force_max_sknt_ts)s,
-                %(max_sknt_ts)s, %(valid)s)::timestamptz
-            ELSE max_sknt_ts END,
-    max_gust_ts = CASE WHEN %(gust)s > max_gust or %(max_gust)s > max_gust
+            THEN coalesce(%(max_sknt_ts)s, %(valid)s)::timestamptz
+            ELSE max_sknt_ts END),
+    max_gust_ts = coalesce(%(force_max_gust_ts)s,
+        CASE WHEN %(gust)s > max_gust or %(max_gust)s > max_gust
             or (max_gust is null and %(gust)s > 0)
-            THEN coalesce(%(force_max_gust_ts)s,
-                %(max_gust_ts)s, %(valid)s)::timestamptz
-            ELSE max_gust_ts END,
+            THEN coalesce(%(max_gust_ts)s, %(valid)s)::timestamptz
+            ELSE max_gust_ts END),
     pday = coalesce(%(force_pday)s, %(pday)s, pday),
     pmonth = coalesce(%(force_pmonth)s, %(pmonth)s, pmonth),
     snow = coalesce(%(force_snow)s, %(snow)s, snow),

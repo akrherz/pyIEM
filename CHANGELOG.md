@@ -7,7 +7,7 @@ All notable changes to this library are documented in this file.
 
 ### API Changes
 
-- Corrected provision of summary variables to `observation.update_summary` with
+- Corrected provision of summary variables to `observation.summary_update` with
   a new `force_` prefixed nomenclature to avoid greatest/least summarization.
 - Migrate to updated RAOB storage schema (akrherz/iem-database raob schema 2).
 
