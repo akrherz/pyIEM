@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>pyiem.observation module &#8212; pyIEM 1.29.0.post24+ge1cc0f7e5</title>
+    <title>pyiem.observation module &#8212; pyIEM 1.29.0.post28+gb3f4c9e1d</title>
   
   
   
@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=68cd2069"></script>
+    <script src="../_static/documentation_options.js?v=a42d4dfb"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/pyiem.observation';</script>
@@ -50,7 +50,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.29.0.post24+ge1cc0f7e5" />
+  <meta name="docsearch:version" content="1.29.0.post28+gb3f4c9e1d" />
     <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
@@ -119,7 +119,7 @@
   
   
   
-    <p class="title logo__title">pyIEM 1.29.0.post24+ge1cc0f7e5</p>
+    <p class="title logo__title">pyIEM 1.29.0.post28+gb3f4c9e1d</p>
   
 </a></div>
     
@@ -659,6 +659,13 @@
 <dt class="sig sig-object py" id="pyiem.observation.summary_update">
 <span class="sig-prename descclassname"><span class="pre">pyiem.observation.</span></span><span class="sig-name descname"><span class="pre">summary_update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">txn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyiem/observation.html#summary_update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyiem.observation.summary_update" title="Link to this definition">#</a></dt>
 <dd><p>Updates the summary table and returns affected rows.</p>
+<ul class="simple">
+<li><p>For data entries prefixed by <cite>null_</cite>, they force a database update to
+that null value.</p></li>
+<li><p>For data entries prefixed by <cite>force_</cite>, they are taken verbatim without
+consideration of previous values or computed metrics.  Note that you can
+not force <cite>null</cite> entries with this, use <cite>null_</cite> denoted above.</p></li>
+</ul>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
