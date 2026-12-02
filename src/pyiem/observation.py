@@ -27,6 +27,7 @@ VALUE_BOUNDS = {
     "tmpf": (-100.0, 150.0),
     "max_water_tmpf": (-100.0, 212.0),  # could be some wild sensors
     "min_water_tmpf": (-100.0, 212.0),
+    "water_tmpf": (-100.0, 212.0),
     "coop_tmpf": (-100.0, 150.0),
     "dwpf": (-100.0, 150.0),
     "max_dwpf": (-100.0, 150.0),
