@@ -3,7 +3,7 @@
 import math
 import warnings
 from collections import UserDict
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -91,12 +91,12 @@ class ObservationData(UserDict):
         """Return None for missing keys."""
         return self.data.get(key, None)
 
-    def __setitem__(self, key: str, value: Any) -> None:
+    def __setitem__(self, key: str, item: Any) -> None:
         """Set item with bounds checking."""
         if key in VALUE_BOUNDS:
             floor, ceiling = VALUE_BOUNDS[key]
-            value = bounded(value, floor, ceiling)
-        self.data[key] = value
+            item = bounded(item, floor, ceiling)
+        self.data[key] = item
 
 
 def get_summary_table(valid):
@@ -201,15 +201,15 @@ class Observation:
     # NB: Keep positional argment order to limit API breakage
     def __init__(
         self,
-        station: str = None,
-        network: str = None,
-        valid: datetime = None,
-        iemid: int = None,
-        tzname: str = None,
+        station: str | None = None,
+        network: str | None = None,
+        valid: date | datetime | pd.Timestamp | np.datetime64 | None = None,
+        iemid: int | None = None,
+        tzname: str | None = None,
     ):
         """
-        Constructor for the Observation.  Note you need to provide either
-        a iemid + tzname or a station + network.
+        Constructor for the Observation.  The argument `valid` is required
+        and either an `iemid` or a `station` + `network`.
 
         Args:
           station (str): Station identifier
@@ -218,6 +218,12 @@ class Observation:
           iemid (int): IEM internal identifier
           tzname (str): time zone string
         """
+        if valid is None or (
+            iemid is None and (station is None or network is None)
+        ):
+            raise ValueError(
+                "Provide valid and (iemid or (station + network))"
+            )
         # This is somewhat hacky to ensure that we *only* get date objects
         # to trigger the isdaily logic
         isdaily = valid.__class__.__name__ == "date"
@@ -227,8 +233,8 @@ class Observation:
             )
             if isinstance(valid, np.datetime64):
                 valid = pd.Timestamp(valid).to_pydatetime()
-            valid = valid.replace(tzinfo=timezone.utc)
-        self.data: dict[str, Any] = ObservationData()
+            valid = valid.replace(tzinfo=UTC)  # type: ignore
+        self.data: UserDict[str, Any] = ObservationData()
         self.data.update(
             {
                 "station": station,

@@ -24,6 +24,26 @@ class blah:
     cursor = None
 
 
+def test_invalid_callers():
+    """Test that we get ValueErrors when called incorrectly."""
+    errmsg = "Provide valid and (iemid or (station + network))"
+    with pytest.raises(ValueError) as err:
+        observation.Observation(None, None, None)
+    assert errmsg in str(err.value)
+
+    with pytest.raises(ValueError) as err:
+        observation.Observation(valid=utc())
+    assert errmsg in str(err.value)
+
+    with pytest.raises(ValueError) as err:
+        observation.Observation(valid=utc(), station="XXX")
+    assert errmsg in str(err.value)
+
+    with pytest.raises(ValueError) as err:
+        observation.Observation(valid=utc(), network="XXX")
+    assert errmsg in str(err.value)
+
+
 def test_gigo_converted_to_none():
     """Test that our observation bounds work."""
     ob = observation.Observation("XXX", "XXX", utc())
@@ -241,6 +261,7 @@ def test_null(iemob):
     assert iemob.ob.data["dwpf"] is None
     iemob.ob.data["relh"] = 50
     iemob.ob.save(iemob.cursor)
+    assert iemob.ob.data["dwpf"] is not None
     assert abs(iemob.ob.data["dwpf"] - 36.71) < 0.2
     iemob.cursor.execute(
         """SELECT max_tmpf from summary_2015
