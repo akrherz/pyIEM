@@ -38,7 +38,7 @@ def test_not_gzipped_response_from_aws(tmpdir):
     """Test that we handle non-gzipped responses from AWS."""
     responses.add(
         responses.GET,
-        re.compile(r"https://noaa-mrms-pds.s3.amazonaws.com/.*"),
+        re.compile(r"https://noaa-mrms-pds\.s3\.amazonaws\.com/.*"),
         body=b"Not gzipped",
     )
     valid = (utc() - timedelta(hours=1)).replace(minute=0)
