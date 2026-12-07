@@ -6,6 +6,7 @@ Hopefully useful functions to help with the processing of MRMS data
 import gzip
 import os
 import struct
+import time
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -13,7 +14,7 @@ import numpy as np
 import requests
 from affine import Affine
 
-from pyiem.util import LOG
+from pyiem.util import LOG, utc
 
 # NOTE: This is the info for the MRMS grib products, NOT the IEM netcdf
 # This is the center of the corner pixels
@@ -80,29 +81,50 @@ def is_gzipped(text):
     return text[:2] == b"\x1f\x8b"
 
 
-def get_url(center, valid, product):
-    """Return the URL given the provided options."""
+def get_urls(valid: datetime, product: str, domain: str) -> list[str]:
+    """Return a list of URLs to try to find this product+timestamp combo."""
     fn = f"{product}_00.00_{valid:%Y%m%d-%H%M}00.grib2.gz"
-    if center == "mtarchive":
-        uri = (
-            f"https://mtarchive.geol.iastate.edu/{valid:%Y/%m/%d}"
-            f"/mrms/ncep/{product}/{fn}"
+    urls: list[str] = []
+    if valid.year >= 2022:
+        urls.append(
+            f"https://noaa-mrms-pds.s3.amazonaws.com/{domain}/{product}_00.00/"
+            f"{valid:%Y%m%d}/{fn}"
         )
-        if 2000 < valid.year < 2012 and product == "PrecipRate":
-            uri = (
-                f"https://mtarchive.geol.iastate.edu/{valid:%Y/%m/%d}"
-                f"/mrms/reanalysis/{product}/{fn}"
+    # This is a one-off and only one option
+    if 2000 < valid.year < 2012 and product == "PrecipRate":
+        urls.append(
+            f"https://mtarchive.geol.iastate.edu/{valid:%Y/%m/%d}"
+            f"/mrms/reanalysis/{product}/{fn}"
+        )
+        return urls
+    if domain == "CONUS":
+        urls.append(
+            f"https://mtarchive.geol.iastate.edu/{valid:%Y/%m/%d}/mrms/ncep/"
+            f"{product}/{fn}"
+        )
+    if (utc() - valid).total_seconds() < 86400:
+        extra = f"{domain}/" if domain != "CONUS" else ""
+        urls.extend(
+            (
+                f"https://mrms{center}.ncep.noaa.gov/2D/"
+                f"{extra}{product}/MRMS_{fn}"
             )
-    else:
-        uri = f"https://mrms{center}.ncep.noaa.gov/2D/{product}/MRMS_{fn}"
-    return uri
+            for center in ["", "-bldr", "-cprk"]
+        )
+    return urls
 
 
-def fetch(product, valid: datetime, tmpdir="/mesonet/tmp"):
+def fetch(
+    product: str,
+    valid: datetime,
+    tmpdir: str = "/mesonet/tmp",
+    domain: str = "CONUS",
+):
     """Get a desired MRMS product.
 
     Applies the following logic:
         - does the file exist in `tmpdir`?
+        - Can I fetch it from AWS Open Data?
         - can I fetch it from mtarchive?
         - if recent, can I fetch it from NOAA MRMS website
 
@@ -117,38 +139,29 @@ def fetch(product, valid: datetime, tmpdir="/mesonet/tmp"):
     if os.path.isfile(tmpfn):
         LOG.info("Found %s in tmpdir cache", tmpfn)
         return tmpfn
-    # Option 2, go fetch it from mtarchive
-    url = get_url("mtarchive", valid, product)
-    try:
-        resp = requests.get(url, timeout=30)
-        resp.raise_for_status()
-    except requests.exceptions.RequestException:
-        LOG.info("Failed to fetch %s", url)
-        resp = None
+
+    urls = get_urls(valid, product, domain)
+    resp = None
+    for url in urls:
+        if resp is not None:
+            break
+        for attempt in range(2):
+            try:
+                resp = requests.get(url, timeout=30)
+                # Allow one 429 before being fatal
+                if resp.status_code == 429 and attempt == 0:
+                    LOG.info("Sleeping 5 after 429 when fetching %s", url)
+                    time.sleep(5)
+                    continue
+                resp.raise_for_status()
+                break
+            except requests.exceptions.RequestException:
+                LOG.info("Failed to fetch %s", url)
+                resp = None
     if resp and is_gzipped(resp.content):
         with open(tmpfn, "wb") as fd:
             fd.write(resp.content)
         return tmpfn
-    # Option 3, we go look at MRMS website, if timestamp is recent
-    utcnow = datetime.now(timezone.utc)
-    if valid.tzinfo is None:
-        utcnow = utcnow.replace(tzinfo=None)
-    if (utcnow - valid).total_seconds() > 86400:
-        # Can't do option 3!
-        return None
-    # Loop over all IDP data centers
-    for center in ["", "-bldr", "-cprk"]:
-        url = get_url(center, valid, product)
-        try:
-            resp = requests.get(url, timeout=30)
-            resp.raise_for_status()
-        except requests.exceptions.RequestException:
-            LOG.info("Failed to fetch %s", url)
-            resp = None
-        if resp and is_gzipped(resp.content):
-            with open(tmpfn, "wb") as fd:
-                fd.write(resp.content)
-            return tmpfn
     return None
 
 

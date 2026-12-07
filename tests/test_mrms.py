@@ -1,8 +1,8 @@
 """tests"""
 
-import datetime
 import os
 import re
+from datetime import timedelta
 
 import responses
 
@@ -46,7 +46,7 @@ def test_gzipped_dl_from_ncep(tmpdir):
             re.compile(f"https://mrms{center}.ncep.noaa.gov/2D/.*")
         )
     # This should exist unstream
-    valid = (utc() - datetime.timedelta(hours=2)).replace(minute=0)
+    valid = (utc() - timedelta(hours=2)).replace(minute=0)
     fn = mrms.fetch(PRODUCT, valid, tmpdir=tmpdir)
     assert fn is not None
 
@@ -59,14 +59,14 @@ def test_nofailback(tmpdir):
         re.compile(r"https://mtarchive\.geol\.iastate\.edu/.*"),
         status=404,
     )
-    valid = utc() - datetime.timedelta(days=20)
+    valid = utc() - timedelta(days=20)
     fn = mrms.fetch(PRODUCT, valid, tmpdir=tmpdir)
     assert fn is None
 
 
 def test_failback(tmpdir):
     """Test that we can do option 3."""
-    valid = utc() + datetime.timedelta(hours=1)
+    valid = utc() + timedelta(hours=1)
     fn = mrms.fetch(PRODUCT, valid, tmpdir=tmpdir)
     assert fn is None
 
@@ -79,7 +79,7 @@ def test_exception(tmpdir):
         re.compile(r"https://mtarchive\.geol\.iastate\.edu/.*"),
         body=responses.ConnectionError("Timeout"),
     )
-    valid = utc() + datetime.timedelta(hours=1)
+    valid = utc() + timedelta(hours=1)
     fn = mrms.fetch(PRODUCT, valid, tmpdir=tmpdir)
     assert fn is None
 
@@ -96,11 +96,21 @@ def test_existing_file(tmpdir):
 
 
 @responses.activate
+def test_mtarchive_429s(tmpdir):
+    """Test the 429 path with mtarchive."""
+    responses.add(responses.GET, re.compile(r"https://mtarchive"), status=429)
+    # We should have this.
+    valid = (utc() + timedelta(hours=2)).replace(minute=0)
+    fn = mrms.fetch(PRODUCT, valid, tmpdir=tmpdir)
+    assert fn is None
+
+
+@responses.activate
 def test_failback_fetch(tmpdir):
     """Can we get files that we don't have."""
-    responses.add(responses.GET, "http://mtarchive", status=404)
+    responses.add(responses.GET, re.compile(r"https://mtarchive"), status=404)
     # A file from the future suffices
-    valid = utc() + datetime.timedelta(hours=1)
+    valid = utc() + timedelta(hours=1)
     fn = mrms.fetch(PRODUCT, valid, tmpdir=tmpdir)
     assert fn is None
 
