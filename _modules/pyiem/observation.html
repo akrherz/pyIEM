@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pyiem.observation &#8212; pyIEM 1.29.0.post28+gb3f4c9e1d</title>
+    <title>pyiem.observation &#8212; pyIEM 1.29.0.post30+g409d00f30</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=a42d4dfb"></script>
+    <script src="../../_static/documentation_options.js?v=b085d0c1"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/pyiem/observation';</script>
@@ -47,8 +47,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.29.0.post28+gb3f4c9e1d" />
-    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
+  <meta name="docsearch:version" content="1.29.0.post30+g409d00f30" />
+    <meta name="docbuild:last-update" content="Dec 07, 2026"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -116,7 +116,7 @@
   
   
   
-    <p class="title logo__title">pyIEM 1.29.0.post28+gb3f4c9e1d</p>
+    <p class="title logo__title">pyIEM 1.29.0.post30+g409d00f30</p>
   
 </a></div>
     
@@ -624,26 +624,26 @@
     <span class="p">)</span>
     <span class="n">sql</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"""UPDATE </span><span class="si">{</span><span class="n">table</span><span class="si">}</span><span class="s2"> s SET</span>
 <span class="s2">    max_water_tmpf = coalesce(%(force_max_water_tmpf)s,</span>
-<span class="s2">        greatest(max_water_tmpf, %(water_tmpf)s)),</span>
+<span class="s2">        greatest(max_water_tmpf, %(max_water_tmpf)s, %(water_tmpf)s)),</span>
 <span class="s2">    min_water_tmpf = coalesce(%(force_min_water_tmpf)s,</span>
-<span class="s2">        least(min_water_tmpf, %(water_tmpf)s)),</span>
+<span class="s2">        least(min_water_tmpf, %(min_water_tmpf)s, %(water_tmpf)s)),</span>
 <span class="s2">    max_tmpf = coalesce(%(force_max_tmpf)s,</span>
-<span class="s2">        greatest(max_tmpf, %(max_tmpf_cond)s, %(tmpf)s)),</span>
+<span class="s2">        greatest(max_tmpf, %(max_tmpf)s, %(max_tmpf_cond)s, %(tmpf)s)),</span>
 <span class="s2">    max_dwpf = coalesce(%(force_max_dwpf)s,</span>
-<span class="s2">        greatest(max_dwpf, %(dwpf)s)),</span>
+<span class="s2">        greatest(max_dwpf, %(max_dwpf)s, %(dwpf)s)),</span>
 <span class="s2">    min_tmpf = coalesce(%(force_min_tmpf)s,</span>
-<span class="s2">        least(min_tmpf, %(min_tmpf_cond)s, %(tmpf)s)),</span>
+<span class="s2">        least(min_tmpf, %(min_tmpf)s, %(min_tmpf_cond)s, %(tmpf)s)),</span>
 <span class="s2">    min_dwpf = coalesce(%(force_min_dwpf)s,</span>
-<span class="s2">        least(min_dwpf, %(dwpf)s)),</span>
+<span class="s2">        least(min_dwpf, %(min_dwpf)s, %(dwpf)s)),</span>
 <span class="s2">    min_feel = coalesce(%(force_min_feel)s,</span>
-<span class="s2">        least(min_feel, %(feel)s)),</span>
+<span class="s2">        least(min_feel, %(min_feel)s, %(feel)s)),</span>
 <span class="s2">    max_feel = coalesce(%(force_max_feel)s,</span>
-<span class="s2">        greatest(max_feel, %(feel)s)),</span>
+<span class="s2">        greatest(max_feel, %(max_feel)s, %(feel)s)),</span>
 <span class="s2">    avg_feel = coalesce(%(force_avg_feel)s, %(avg_feel)s, avg_feel),</span>
 <span class="s2">    max_sknt = coalesce(%(force_max_sknt)s,</span>
-<span class="s2">        greatest(%(max_sknt)s, max_sknt, %(sknt)s)),</span>
+<span class="s2">        greatest(max_sknt, %(max_sknt)s, %(sknt)s)),</span>
 <span class="s2">    max_gust = coalesce(%(force_max_gust)s,</span>
-<span class="s2">        greatest(%(max_gust)s, max_gust, %(gust)s)),</span>
+<span class="s2">        greatest(max_gust, %(max_gust)s, %(gust)s)),</span>
 <span class="s2">    max_sknt_ts = coalesce(%(force_max_sknt_ts)s,</span>
 <span class="s2">        CASE WHEN %(sknt)s &gt; max_sknt or %(max_sknt)s &gt; max_sknt</span>
 <span class="s2">            or (max_sknt is null and %(sknt)s &gt; 0)</span>
