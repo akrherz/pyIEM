@@ -2,7 +2,8 @@
 
 import os
 import re
-from datetime import timedelta
+import time
+from datetime import datetime, timedelta
 
 import responses
 
@@ -64,6 +65,12 @@ def test_nofailback(tmpdir):
     assert fn is None
 
 
+def test_naive_valid():
+    """Test that naive timestamp does not bomb."""
+    urls = mrms.get_urls(datetime(2024, 6, 1), PRODUCT, "CONUS")
+    assert urls
+
+
 def test_failback(tmpdir):
     """Test that we can do option 3."""
     valid = utc() + timedelta(hours=1)
@@ -87,7 +94,7 @@ def test_exception(tmpdir):
 def test_existing_file(tmpdir):
     """Test that we return once we already have the file on disk."""
     valid = utc()
-    fn = f"{PRODUCT}_00.00_{valid:%Y%m%d-%H%M}00.grib2.gz"
+    fn = f"CONUS_{PRODUCT}_00.00_{valid:%Y%m%d-%H%M}00.grib2.gz"
     with open(f"{tmpdir}/{fn}", "w", encoding="utf8") as fh:
         fh.write("Hello")
     fn = mrms.fetch(PRODUCT, valid, tmpdir=tmpdir)
@@ -96,8 +103,9 @@ def test_existing_file(tmpdir):
 
 
 @responses.activate
-def test_mtarchive_429s(tmpdir):
+def test_mtarchive_429s(tmpdir, monkeypatch):
     """Test the 429 path with mtarchive."""
+    monkeypatch.setattr(time, "sleep", lambda x: None)
     responses.add(responses.GET, re.compile(r"https://mtarchive"), status=429)
     # We should have this.
     valid = (utc() + timedelta(hours=2)).replace(minute=0)

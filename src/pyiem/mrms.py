@@ -7,7 +7,7 @@ import gzip
 import os
 import struct
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from typing import Optional
 
 import numpy as np
@@ -88,20 +88,23 @@ def get_urls(valid: datetime, product: str, domain: str) -> list[str]:
     if valid.year >= 2022:
         urls.append(
             f"https://noaa-mrms-pds.s3.amazonaws.com/{domain}/{product}_00.00/"
-            f"{valid:%Y%m%d}/{fn}"
+            f"{valid:%Y%m%d}/MRMS_{fn}"
         )
-    # This is a one-off and only one option
-    if 2000 < valid.year < 2012 and product == "PrecipRate":
-        urls.append(
-            f"https://mtarchive.geol.iastate.edu/{valid:%Y/%m/%d}"
-            f"/mrms/reanalysis/{product}/{fn}"
-        )
-        return urls
     if domain == "CONUS":
+        # This is a one-off and only one option
+        if 2000 < valid.year < 2012 and product == "PrecipRate":
+            urls.append(
+                f"https://mtarchive.geol.iastate.edu/{valid:%Y/%m/%d}"
+                f"/mrms/reanalysis/{product}/{fn}"
+            )
+            return urls
         urls.append(
             f"https://mtarchive.geol.iastate.edu/{valid:%Y/%m/%d}/mrms/ncep/"
             f"{product}/{fn}"
         )
+    if valid.tzinfo is None:
+        LOG.info("Assuming UTC for tz-naive %s", valid)
+        valid = valid.replace(tzinfo=UTC)
     if (utc() - valid).total_seconds() < 86400:
         extra = f"{domain}/" if domain != "CONUS" else ""
         urls.extend(
@@ -134,7 +137,7 @@ def fetch(
       tmpdir(str,optional): location to check/place the downloaded file
     """
     fn = f"{product}_00.00_{valid:%Y%m%d-%H%M}00.grib2.gz"
-    tmpfn = os.path.join(tmpdir, fn)
+    tmpfn = os.path.join(tmpdir, f"{domain}_{fn}")
     # Option 1, we have this file already in cache!
     if os.path.isfile(tmpfn):
         LOG.info("Found %s in tmpdir cache", tmpfn)
@@ -154,11 +157,15 @@ def fetch(
                     time.sleep(5)
                     continue
                 resp.raise_for_status()
+                if not is_gzipped(resp.content):
+                    LOG.info("Content from %s is not gzipped", url)
+                    resp = None
+                    continue
                 break
             except requests.exceptions.RequestException:
                 LOG.info("Failed to fetch %s", url)
                 resp = None
-    if resp and is_gzipped(resp.content):
+    if resp is not None:
         with open(tmpfn, "wb") as fd:
             fd.write(resp.content)
         return tmpfn
