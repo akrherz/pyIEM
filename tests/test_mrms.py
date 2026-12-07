@@ -34,6 +34,19 @@ def test_2001_mrms(tmpdir):
 
 
 @responses.activate
+def test_not_gzipped_response_from_aws(tmpdir):
+    """Test that we handle non-gzipped responses from AWS."""
+    responses.add(
+        responses.GET,
+        re.compile(r"https://noaa-mrms-pds.s3.amazonaws.com/.*"),
+        body=b"Not gzipped",
+    )
+    valid = (utc() - timedelta(hours=1)).replace(minute=0)
+    fn = mrms.fetch(PRODUCT, valid, tmpdir=tmpdir)
+    assert fn is None
+
+
+@responses.activate
 def test_gzipped_dl_from_ncep(tmpdir):
     """Test that we can gunzip something when fetched from NCEP."""
     responses.add(

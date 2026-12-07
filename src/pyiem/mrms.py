@@ -162,8 +162,8 @@ def fetch(
                     resp = None
                     continue
                 break
-            except requests.exceptions.RequestException:
-                LOG.info("Failed to fetch %s", url)
+            except requests.exceptions.RequestException as exp:
+                LOG.info("Failed to fetch %s %s", url, exp)
                 resp = None
     if resp is not None:
         with open(tmpfn, "wb") as fd:
