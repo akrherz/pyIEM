@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pyiem.mrms &#8212; pyIEM 1.29.0.post30+g409d00f30</title>
+    <title>pyiem.mrms &#8212; pyIEM 1.29.0.post35+g3ae9b04bf</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=b085d0c1"></script>
+    <script src="../../_static/documentation_options.js?v=3827bd6b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/pyiem/mrms';</script>
@@ -47,7 +47,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.29.0.post30+g409d00f30" />
+  <meta name="docsearch:version" content="1.29.0.post35+g3ae9b04bf" />
     <meta name="docbuild:last-update" content="Dec 07, 2026"/>
   
     
@@ -116,7 +116,7 @@
   
   
   
-    <p class="title logo__title">pyIEM 1.29.0.post30+g409d00f30</p>
+    <p class="title logo__title">pyIEM 1.29.0.post35+g3ae9b04bf</p>
   
 </a></div>
     
@@ -459,14 +459,15 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">gzip</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timezone</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC</span><span class="p">,</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timezone</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">affine</span><span class="w"> </span><span class="kn">import</span> <span class="n">Affine</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">pyiem.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">LOG</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyiem.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">LOG</span><span class="p">,</span> <span class="n">utc</span>
 
 <span class="c1"># NOTE: This is the info for the MRMS grib products, NOT the IEM netcdf</span>
 <span class="c1"># This is the center of the corner pixels</span>
@@ -539,34 +540,58 @@
 
 
 
-<div class="viewcode-block" id="get_url">
-<a class="viewcode-back" href="../../api/pyiem.mrms.html#pyiem.mrms.get_url">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_url</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="n">valid</span><span class="p">,</span> <span class="n">product</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Return the URL given the provided options."""</span>
+<div class="viewcode-block" id="get_urls">
+<a class="viewcode-back" href="../../api/pyiem.mrms.html#pyiem.mrms.get_urls">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_urls</span><span class="p">(</span><span class="n">valid</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">product</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">domain</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return a list of URLs to try to find this product+timestamp combo."""</span>
     <span class="n">fn</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">product</span><span class="si">}</span><span class="s2">_00.00_</span><span class="si">{</span><span class="n">valid</span><span class="si">:</span><span class="s2">%Y%m%d-%H%M</span><span class="si">}</span><span class="s2">00.grib2.gz"</span>
-    <span class="k">if</span> <span class="n">center</span> <span class="o">==</span> <span class="s2">"mtarchive"</span><span class="p">:</span>
-        <span class="n">uri</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"https://mtarchive.geol.iastate.edu/</span><span class="si">{</span><span class="n">valid</span><span class="si">:</span><span class="s2">%Y/%m/%d</span><span class="si">}</span><span class="s2">"</span>
-            <span class="sa">f</span><span class="s2">"/mrms/ncep/</span><span class="si">{</span><span class="n">product</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">fn</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">urls</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">valid</span><span class="o">.</span><span class="n">year</span> <span class="o">&gt;=</span> <span class="mi">2022</span><span class="p">:</span>
+        <span class="n">urls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"https://noaa-mrms-pds.s3.amazonaws.com/</span><span class="si">{</span><span class="n">domain</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">product</span><span class="si">}</span><span class="s2">_00.00/"</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">valid</span><span class="si">:</span><span class="s2">%Y%m%d</span><span class="si">}</span><span class="s2">/MRMS_</span><span class="si">{</span><span class="n">fn</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
+    <span class="k">if</span> <span class="n">domain</span> <span class="o">==</span> <span class="s2">"CONUS"</span><span class="p">:</span>
+        <span class="c1"># This is a one-off and only one option</span>
         <span class="k">if</span> <span class="mi">2000</span> <span class="o">&lt;</span> <span class="n">valid</span><span class="o">.</span><span class="n">year</span> <span class="o">&lt;</span> <span class="mi">2012</span> <span class="ow">and</span> <span class="n">product</span> <span class="o">==</span> <span class="s2">"PrecipRate"</span><span class="p">:</span>
-            <span class="n">uri</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">urls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"https://mtarchive.geol.iastate.edu/</span><span class="si">{</span><span class="n">valid</span><span class="si">:</span><span class="s2">%Y/%m/%d</span><span class="si">}</span><span class="s2">"</span>
                 <span class="sa">f</span><span class="s2">"/mrms/reanalysis/</span><span class="si">{</span><span class="n">product</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">fn</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">uri</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"https://mrms</span><span class="si">{</span><span class="n">center</span><span class="si">}</span><span class="s2">.ncep.noaa.gov/2D/</span><span class="si">{</span><span class="n">product</span><span class="si">}</span><span class="s2">/MRMS_</span><span class="si">{</span><span class="n">fn</span><span class="si">}</span><span class="s2">"</span>
-    <span class="k">return</span> <span class="n">uri</span></div>
+            <span class="k">return</span> <span class="n">urls</span>
+        <span class="n">urls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"https://mtarchive.geol.iastate.edu/</span><span class="si">{</span><span class="n">valid</span><span class="si">:</span><span class="s2">%Y/%m/%d</span><span class="si">}</span><span class="s2">/mrms/ncep/"</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">product</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">fn</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">valid</span><span class="o">.</span><span class="n">tzinfo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">LOG</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Assuming UTC for tz-naive </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">valid</span><span class="p">)</span>
+        <span class="n">valid</span> <span class="o">=</span> <span class="n">valid</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tzinfo</span><span class="o">=</span><span class="n">UTC</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">utc</span><span class="p">()</span> <span class="o">-</span> <span class="n">valid</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">86400</span><span class="p">:</span>
+        <span class="n">extra</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">domain</span><span class="si">}</span><span class="s2">/"</span> <span class="k">if</span> <span class="n">domain</span> <span class="o">!=</span> <span class="s2">"CONUS"</span> <span class="k">else</span> <span class="s2">""</span>
+        <span class="n">urls</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"https://mrms</span><span class="si">{</span><span class="n">center</span><span class="si">}</span><span class="s2">.ncep.noaa.gov/2D/"</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">extra</span><span class="si">}{</span><span class="n">product</span><span class="si">}</span><span class="s2">/MRMS_</span><span class="si">{</span><span class="n">fn</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">center</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"-bldr"</span><span class="p">,</span> <span class="s2">"-cprk"</span><span class="p">]</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">urls</span></div>
 
 
 
 <div class="viewcode-block" id="fetch">
 <a class="viewcode-back" href="../../api/pyiem.mrms.html#pyiem.mrms.fetch">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">(</span><span class="n">product</span><span class="p">,</span> <span class="n">valid</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">tmpdir</span><span class="o">=</span><span class="s2">"/mesonet/tmp"</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">(</span>
+    <span class="n">product</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">valid</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span>
+    <span class="n">tmpdir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"/mesonet/tmp"</span><span class="p">,</span>
+    <span class="n">domain</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"CONUS"</span><span class="p">,</span>
+<span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Get a desired MRMS product.</span>
 
 <span class="sd">    Applies the following logic:</span>
 <span class="sd">        - does the file exist in `tmpdir`?</span>
+<span class="sd">        - Can I fetch it from AWS Open Data?</span>
 <span class="sd">        - can I fetch it from mtarchive?</span>
 <span class="sd">        - if recent, can I fetch it from NOAA MRMS website</span>
 
@@ -576,43 +601,38 @@
 <span class="sd">      tmpdir(str,optional): location to check/place the downloaded file</span>
 <span class="sd">    """</span>
     <span class="n">fn</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">product</span><span class="si">}</span><span class="s2">_00.00_</span><span class="si">{</span><span class="n">valid</span><span class="si">:</span><span class="s2">%Y%m%d-%H%M</span><span class="si">}</span><span class="s2">00.grib2.gz"</span>
-    <span class="n">tmpfn</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">,</span> <span class="n">fn</span><span class="p">)</span>
+    <span class="n">tmpfn</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">domain</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">fn</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="c1"># Option 1, we have this file already in cache!</span>
     <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">tmpfn</span><span class="p">):</span>
         <span class="n">LOG</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Found </span><span class="si">%s</span><span class="s2"> in tmpdir cache"</span><span class="p">,</span> <span class="n">tmpfn</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">tmpfn</span>
-    <span class="c1"># Option 2, go fetch it from mtarchive</span>
-    <span class="n">url</span> <span class="o">=</span> <span class="n">get_url</span><span class="p">(</span><span class="s2">"mtarchive"</span><span class="p">,</span> <span class="n">valid</span><span class="p">,</span> <span class="n">product</span><span class="p">)</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-        <span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
-    <span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">RequestException</span><span class="p">:</span>
-        <span class="n">LOG</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Failed to fetch </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">url</span><span class="p">)</span>
-        <span class="n">resp</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="k">if</span> <span class="n">resp</span> <span class="ow">and</span> <span class="n">is_gzipped</span><span class="p">(</span><span class="n">resp</span><span class="o">.</span><span class="n">content</span><span class="p">):</span>
+
+    <span class="n">urls</span> <span class="o">=</span> <span class="n">get_urls</span><span class="p">(</span><span class="n">valid</span><span class="p">,</span> <span class="n">product</span><span class="p">,</span> <span class="n">domain</span><span class="p">)</span>
+    <span class="n">resp</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">url</span> <span class="ow">in</span> <span class="n">urls</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">resp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+                <span class="c1"># Allow one 429 before being fatal</span>
+                <span class="k">if</span> <span class="n">resp</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">429</span> <span class="ow">and</span> <span class="n">attempt</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">LOG</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Sleeping 5 after 429 when fetching </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">url</span><span class="p">)</span>
+                    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+                    <span class="k">continue</span>
+                <span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">is_gzipped</span><span class="p">(</span><span class="n">resp</span><span class="o">.</span><span class="n">content</span><span class="p">):</span>
+                    <span class="n">LOG</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Content from </span><span class="si">%s</span><span class="s2"> is not gzipped"</span><span class="p">,</span> <span class="n">url</span><span class="p">)</span>
+                    <span class="n">resp</span> <span class="o">=</span> <span class="kc">None</span>
+                    <span class="k">continue</span>
+                <span class="k">break</span>
+            <span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">RequestException</span> <span class="k">as</span> <span class="n">exp</span><span class="p">:</span>
+                <span class="n">LOG</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Failed to fetch </span><span class="si">%s</span><span class="s2"> </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">exp</span><span class="p">)</span>
+                <span class="n">resp</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">resp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">tmpfn</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">fd</span><span class="p">:</span>
             <span class="n">fd</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">resp</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">tmpfn</span>
-    <span class="c1"># Option 3, we go look at MRMS website, if timestamp is recent</span>
-    <span class="n">utcnow</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">valid</span><span class="o">.</span><span class="n">tzinfo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">utcnow</span> <span class="o">=</span> <span class="n">utcnow</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tzinfo</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-    <span class="k">if</span> <span class="p">(</span><span class="n">utcnow</span> <span class="o">-</span> <span class="n">valid</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">86400</span><span class="p">:</span>
-        <span class="c1"># Can't do option 3!</span>
-        <span class="k">return</span> <span class="kc">None</span>
-    <span class="c1"># Loop over all IDP data centers</span>
-    <span class="k">for</span> <span class="n">center</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"-bldr"</span><span class="p">,</span> <span class="s2">"-cprk"</span><span class="p">]:</span>
-        <span class="n">url</span> <span class="o">=</span> <span class="n">get_url</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="n">valid</span><span class="p">,</span> <span class="n">product</span><span class="p">)</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-            <span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
-        <span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">RequestException</span><span class="p">:</span>
-            <span class="n">LOG</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Failed to fetch </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">url</span><span class="p">)</span>
-            <span class="n">resp</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="n">resp</span> <span class="ow">and</span> <span class="n">is_gzipped</span><span class="p">(</span><span class="n">resp</span><span class="o">.</span><span class="n">content</span><span class="p">):</span>
-            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">tmpfn</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">fd</span><span class="p">:</span>
-                <span class="n">fd</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">resp</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
-            <span class="k">return</span> <span class="n">tmpfn</span>
     <span class="k">return</span> <span class="kc">None</span></div>
 
 

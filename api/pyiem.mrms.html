@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>pyiem.mrms module &#8212; pyIEM 1.29.0.post30+g409d00f30</title>
+    <title>pyiem.mrms module &#8212; pyIEM 1.29.0.post35+g3ae9b04bf</title>
   
   
   
@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=b085d0c1"></script>
+    <script src="../_static/documentation_options.js?v=3827bd6b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/pyiem.mrms';</script>
@@ -50,7 +50,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.29.0.post30+g409d00f30" />
+  <meta name="docsearch:version" content="1.29.0.post35+g3ae9b04bf" />
     <meta name="docbuild:last-update" content="Dec 07, 2026"/>
   
     
@@ -119,7 +119,7 @@
   
   
   
-    <p class="title logo__title">pyIEM 1.29.0.post30+g409d00f30</p>
+    <p class="title logo__title">pyIEM 1.29.0.post35+g3ae9b04bf</p>
   
 </a></div>
     
@@ -615,18 +615,31 @@
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="pyiem.mrms.get_url">
-<span class="sig-prename descclassname"><span class="pre">pyiem.mrms.</span></span><span class="sig-name descname"><span class="pre">get_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">center</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">product</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyiem/mrms.html#get_url"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyiem.mrms.get_url" title="Link to this definition">#</a></dt>
-<dd><p>Return the URL given the provided options.</p>
+<dt class="sig sig-object py" id="pyiem.mrms.get_urls">
+<span class="sig-prename descclassname"><span class="pre">pyiem.mrms.</span></span><span class="sig-name descname"><span class="pre">get_urls</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">valid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">product</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">domain</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyiem/mrms.html#get_urls"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyiem.mrms.get_urls" title="Link to this definition">#</a></dt>
+<dd><p>Return a list of URLs to try to find this product+timestamp combo.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>valid</strong> (<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime" title="(in Python v3.15)"><em>datetime</em></a>)</p></li>
+<li><p><strong>product</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p></li>
+<li><p><strong>domain</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyiem.mrms.fetch">
-<span class="sig-prename descclassname"><span class="pre">pyiem.mrms.</span></span><span class="sig-name descname"><span class="pre">fetch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">product</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmpdir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/mesonet/tmp'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyiem/mrms.html#fetch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyiem.mrms.fetch" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">pyiem.mrms.</span></span><span class="sig-name descname"><span class="pre">fetch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">product</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmpdir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/mesonet/tmp'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">domain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'CONUS'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyiem/mrms.html#fetch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyiem.mrms.fetch" title="Link to this definition">#</a></dt>
 <dd><p>Get a desired MRMS product.</p>
 <dl class="simple">
 <dt>Applies the following logic:</dt><dd><ul class="simple">
 <li><p>does the file exist in <cite>tmpdir</cite>?</p></li>
+<li><p>Can I fetch it from AWS Open Data?</p></li>
 <li><p>can I fetch it from mtarchive?</p></li>
 <li><p>if recent, can I fetch it from NOAA MRMS website</p></li>
 </ul>
@@ -638,6 +651,7 @@
 <li><p><strong>product</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – MRMS product type</p></li>
 <li><p><strong>valid</strong> (<em>datetime</em>) – Datetime object for desired timestamp</p></li>
 <li><p><strong>tmpdir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>,</em><em>optional</em>) – location to check/place the downloaded file</p></li>
+<li><p><strong>domain</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -717,7 +731,7 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pyiem.mrms.find_ij"><code class="docutils literal notranslate"><span class="pre">find_ij()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pyiem.mrms.is_gzipped"><code class="docutils literal notranslate"><span class="pre">is_gzipped()</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pyiem.mrms.get_url"><code class="docutils literal notranslate"><span class="pre">get_url()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pyiem.mrms.get_urls"><code class="docutils literal notranslate"><span class="pre">get_urls()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pyiem.mrms.fetch"><code class="docutils literal notranslate"><span class="pre">fetch()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pyiem.mrms.make_colorramp"><code class="docutils literal notranslate"><span class="pre">make_colorramp()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pyiem.mrms.reader"><code class="docutils literal notranslate"><span class="pre">reader()</span></code></a></li>
