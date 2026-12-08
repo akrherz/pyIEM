@@ -40,9 +40,11 @@ VALUE_BOUNDS = {
     "max_feel": (-150.0, 200.0),
     "avg_feel": (-150.0, 200.0),
     "min_feel": (-150.0, 200.0),
-    "max_sknt": (0.0, 250.0),  # Life choice, but 255/256 is often bad
-    "max_gust": (0.0, 250.0),
     "sknt": (0.0, 250.0),
+    "max_sknt": (0.0, 250.0),  # Life choice, but 255/256 is often bad
+    "gust": (0.0, 250.0),
+    "max_gust": (0.0, 250.0),
+    "peak_wind_gust": (0.0, 250.0),
     "max_drct": (0.0, 360.0),
     "drct": (0.0, 360.0),
     "srad": (0.0, 2000.0),
