@@ -8,14 +8,16 @@ from pyiem.database import get_dbconnc
 class Table:
     """Our class"""
 
-    def __init__(self, network, cursor=None, only_online=True):
+    def __init__(
+        self, network: str | list[str], cursor=None, only_online: bool = True
+    ):
         """A class representing a network(s) of IEM metadata
 
         Args:
-          network (str or list): A network identifier used by the IEM, this can
-            be either a string or a list of strings.
+          network (str | list[str]): A network identifier used by the IEM,
+            this can be either a string or a list of strings.
           cursor (dbcursor,optional): A database cursor to use for the query
-          only_online (bool,otional): Should the listing of stations include
+          only_online (bool,optional): Should the listing of stations include
             only those that are currently flagged as online.
         """
         self.sts = OrderedDict()
@@ -71,10 +73,10 @@ class Table:
                 strict=False,
             ):
                 td.append({"iemid": i, "begin_date": s, "end_date": e})
-        if cursor is None:
+        if cursor is None and dbconn is not None:
             dbconn.close()
 
-    def get_threading_id(self, sid, valid) -> str:
+    def get_threading_id(self, sid, valid) -> str | None:
         """Return a station identifier (not iemid) based on threading.
 
         Lookup what the threaded station identifier is based on this given
@@ -93,7 +95,7 @@ class Table:
             return self.get_id_by_key("iemid", tinfo["iemid"])
         return None
 
-    def get_id_by_key(self, key, value) -> str:
+    def get_id_by_key(self, key, value) -> str | None:
         """Find a station id by a given attribute = value.
 
         Args:
