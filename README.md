@@ -37,6 +37,13 @@ Or:
 
 1. Install `pyiem` via `conda` using the `conda-forge` channel.
 
+Environment variables used by this library
+------------------------------------------
+
+| Variable Name | Description | Default |
+| --- | --- | --- |
+| `PYIEM_MEMCACHE_SERVER` | server:port for memcache | `iem-memcached:11211` |
+
 How to use NWS product ingestors
 --------------------------------
 

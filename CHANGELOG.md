@@ -13,6 +13,9 @@ All notable changes to this library are documented in this file.
 
 ### New Features
 
+- Add `pyiem.memcache`, a fault-tolerant helper built on a thread-safe pooled
+  client with get/set/add/delete/touch/incr/decr, bulk, and caching helpers.
+  The server is configured via `PYIEM_MEMCACHED_SERVER`.
 - Improve MRMS grib fetcher logic and prioritize AWS Open Data.
 - Support SCN26-95, implementation of new SPC Day 4-8 outlooks. This makes a
   life choice to assign the morning updates both to cycle 10. For more info,
