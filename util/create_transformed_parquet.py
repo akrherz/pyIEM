@@ -9,6 +9,7 @@ import os
 import click
 import geopandas as gpd
 
+from pyiem.envvars import EnvVars
 from pyiem.reference import EPSG
 from pyiem.util import logger
 
@@ -32,7 +33,7 @@ def main(writepath, justgeodf):
             parquetfn = f"{writepath}/parquet/{epsg}/geodf/{filename}"
             os.makedirs(os.path.dirname(parquetfn), exist_ok=True)
             df.to_crs(crs).to_parquet(parquetfn)
-    cartopy_shapefiles = f"{os.environ['CARTOPY_DATA_DIR']}/shapefiles/"
+    cartopy_shapefiles = f"{os.environ[EnvVars.CARTOPY_DATA_DIR]}/shapefiles/"
     for root, _dirnames, filenames in os.walk(cartopy_shapefiles):
         for shapefilefn in [s for s in filenames if s.endswith(".shp")]:
             # HACK for CI to speed up, but have one file available

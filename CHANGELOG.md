@@ -13,6 +13,8 @@ All notable changes to this library are documented in this file.
 
 ### New Features
 
+- Add `pyiem.envvars`, with a `EnvVars` `StrEnum` to store environment
+  variables used by this library.
 - Add `pyiem.memcache`, a fault-tolerant helper built on a thread-safe pooled
   client with get/set/add/delete/touch/incr/decr, bulk, and caching helpers.
   The server is configured via `PYIEM_MEMCACHED_SERVER`.

@@ -8,14 +8,16 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from pandas.plotting import register_matplotlib_converters
 
+from pyiem.envvars import EnvVars
+
 matplotlib.use("agg")
 
 # Workaround a pandas dataframe to matplotlib issue
 register_matplotlib_converters()
 
 # work around warning coming from pooch
-if "TEST_DATA_DIR" not in os.environ:
-    os.environ["TEST_DATA_DIR"] = "/tmp"
+if EnvVars.TEST_DATA_DIR not in os.environ:
+    os.environ[EnvVars.TEST_DATA_DIR] = "/tmp"
 
 
 class _NoIdleDrawCanvas(FigureCanvasAgg):

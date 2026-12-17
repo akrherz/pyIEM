@@ -42,6 +42,8 @@ Environment variables used by this library
 
 | Variable Name | Description | Default |
 | --- | --- | --- |
+| `CARTOPY_DATA_DIR` | Standard variable typically already defined with cartopy | None |
+| `CARTOPY_OFFLINE_SHARED` | Directory holding cartopy's data | None |
 | `PYIEM_MEMCACHE_SERVER` | server:port for memcache | `iem-memcached:11211` |
 
 How to use NWS product ingestors

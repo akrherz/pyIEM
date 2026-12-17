@@ -15,6 +15,7 @@ from typing import Any
 from pymemcache.client.base import PooledClient
 from pymemcache.exceptions import MemcacheError
 
+from pyiem.envvars import EnvVars
 from pyiem.util import LOG
 
 DEFAULT_SERVER = "iem-memcached:11211"
@@ -58,7 +59,7 @@ def get_memcache_client() -> PooledClient:
     variable as ``host:port``.  Construction is lazy, so no connection is made
     until the first command.
     """
-    server = os.getenv("PYIEM_MEMCACHED_SERVER", DEFAULT_SERVER)
+    server = os.getenv(EnvVars.PYIEM_MEMCACHED_SERVER, DEFAULT_SERVER)
     host, _, port = server.partition(":")
     return PooledClient(
         (host, int(port or 11211)),
