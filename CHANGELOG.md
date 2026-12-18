@@ -10,6 +10,8 @@ All notable changes to this library are documented in this file.
 - Corrected provision of summary variables to `observation.summary_update` with
   a new `force_` prefixed nomenclature to avoid greatest/least summarization.
 - Migrate to updated RAOB storage schema (akrherz/iem-database raob schema 2).
+- Use IEM web service to populate `pyiem.network.Table()` instead of database
+  call.
 
 ### New Features
 
