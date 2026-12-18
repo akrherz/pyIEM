@@ -553,7 +553,7 @@ state_bounds = {
 
 # WFO bounds
 #
-# ! BE CAREFUL WITH AFC, CHECK THE BOUNDS!
+# ! BE CAREFUL WITH AFC, TJSJ, CHECK THE BOUNDS!
 #
 # with data as (
 #    select wfo, st_extent(geom) as ext from ugcs
@@ -683,6 +683,7 @@ wfo_bounds = {
     "SHV": [-95.87, 30.83, -91.67, 34.71],
     "SJT": [-102.58, 30.09, -98.21, 33.60],
     "SJU": [-68.20, 16.80, -63.80, 19.70],
+    "JSJ": [-68.20, 16.80, -63.80, 19.70],  # SJU/JSJ pain
     "SLC": [-114.25, 36.80, -109.67, 42.20],
     "STO": [-123.27, 36.93, -119.40, 41.38],
     "STU": [-171.92, -15.25, -168.55, -10.21],
