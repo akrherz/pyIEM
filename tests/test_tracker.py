@@ -1,11 +1,11 @@
 """Test pyiem.tracker."""
 
 from datetime import date, datetime, timedelta, timezone
+from unittest import mock
 
 import pytest
 
 from pyiem.database import get_dbconnc
-from pyiem.network import Table as NetworkTable
 from pyiem.tracker import TrackerEngine, loadqc
 
 
@@ -44,7 +44,8 @@ def test_workflow(pcursor, icursor):
     sid1 = "XXX"
     sid2 = "YYY"
     pnetwork = "xxxxxx"
-    nt = NetworkTable(None)
+    nt = mock.Mock()
+    nt.sts = {}
     nt.sts[sid1] = dict(
         name="XXX Site Name", network="IA_XXXX", tzname="America/Chicago"
     )
