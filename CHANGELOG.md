@@ -20,6 +20,8 @@ All notable changes to this library are documented in this file.
 
 ### Bug Fixes
 
+- Add shim to prevent issues with `MapPlot` provided a cwa of `JSJ`. This gets
+  internally remapped to `SJU`.
 - Allow for NCEI IGRA2 file with `99` as the hour value, but a release time
   provided.
 - Improve/fix typing with `observation.Observation` and raise `ValueError` on

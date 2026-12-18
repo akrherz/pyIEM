@@ -240,6 +240,11 @@ def fitbox(fig, text, x0, x1, y0, y1, **kwargs):
     return txt
 
 
+def _remap_cwa(cwa_in: str) -> str:
+    """Account for currently only known one-off for San Juan."""
+    return cwa_in if cwa_in != "JSJ" else "SJU"
+
+
 def make_panel(
     ndc_axbounds, fig, extent, crs, aspect, is_geoextent=False, **kwargs
 ) -> GeoPanel:
@@ -291,7 +296,7 @@ def sector_setter(mp, axbounds, **kwargs):
     aspect = kwargs.get("aspect", "auto")  # !important
 
     if mp.sector == "cwa":
-        mp.cwa = kwargs.get("cwa", "DMX")
+        mp.cwa = _remap_cwa(kwargs.get("cwa", "DMX"))
         gp = make_panel(
             axbounds,
             mp.fig,
