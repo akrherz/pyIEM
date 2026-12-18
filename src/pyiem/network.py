@@ -1,80 +1,96 @@
 """Network Table."""
 
 from collections import OrderedDict
+from datetime import date, datetime
 
-from pyiem.database import get_dbconnc
+import requests
+
+from pyiem.util import LOG
 
 
 class Table:
     """Our class"""
 
-    def __init__(self, network, cursor=None, only_online=True):
+    def __init__(
+        self, network: str | list[str], cursor=None, only_online: bool = True
+    ):
         """A class representing a network(s) of IEM metadata
 
         Args:
-          network (str or list): A network identifier used by the IEM, this can
-            be either a string or a list of strings.
-          cursor (dbcursor,optional): A database cursor to use for the query
-          only_online (bool,otional): Should the listing of stations include
+          network (str | list[str]): A network identifier used by the IEM,
+            this can be either a string or a list of strings.
+          cursor: deprecated as data generated via web request
+          only_online (bool,optional): Should the listing of stations include
             only those that are currently flagged as online.
         """
-        self.sts = OrderedDict()
-        if network is None:
-            return
+        self.sts: dict[str, dict] = OrderedDict()
 
-        if cursor is None:
-            dbconn, _cursor = get_dbconnc("mesosite")
-        else:
-            dbconn, _cursor = None, cursor
         if isinstance(network, str):
             network = [network]
-        if isinstance(network, tuple):
-            network = list(network)
-        online_extra = " and online " if only_online else ""
+        if len(network) > 10:
+            raise ValueError("Can not specify more than 10 networks at a time")
 
-        _cursor.execute(
-            f"""
-            WITH myattrs as (
-                SELECT a.iemid, array_agg(attr) as attrs,
-                array_agg(value) as attr_values from stations s JOIN
-                station_attributes a on (s.iemid = a.iemid) WHERE
-                s.network = any(%s) GROUP by a.iemid
-            ), mythreading as (
-                SELECT a.iemid, array_agg(source_iemid) as threading_sources,
-                array_agg(begin_date) as threading_begin_dates,
-                array_agg(coalesce(end_date, 'TOMORROW'::date))
-                  as threading_end_dates
-                from stations s JOIN
-                station_threading a on (s.iemid = a.iemid) WHERE
-                s.network = any(%s) GROUP by a.iemid
-            )
-            SELECT s.*, ST_x(geom) as lon, ST_y(geom) as lat,
-            a.attrs, a.attr_values, m.threading_sources,
-            m.threading_begin_dates, m.threading_end_dates
-            from stations s
-            LEFT JOIN myattrs a on (s.iemid = a.iemid)
-            LEFT JOIN mythreading m on (s.iemid = m.iemid)
-            WHERE network = any(%s) {online_extra} ORDER by name ASC
-            """,
-            (network, network, network),
+        # This is the IEM fronted by Cloud Flare
+        service_url = (
+            "https://iem.weather.im/json/network.py?"
+            f"network={','.join(network)}&"
+            f"only_online={'1' if only_online else '0'}"
         )
-        for row in _cursor:
-            self.sts[row["id"]] = dict(row)
-            self.sts[row["id"]]["attributes"] = dict(
-                zip(row["attrs"] or [], row["attr_values"] or [], strict=False)
-            )
-            td = self.sts[row["id"]].setdefault("threading", [])
-            for i, s, e in zip(
-                row["threading_sources"] or [],
-                row["threading_begin_dates"] or [],
-                row["threading_end_dates"] or [],
-                strict=False,
-            ):
-                td.append({"iemid": i, "begin_date": s, "end_date": e})
-        if cursor is None:
-            dbconn.close()
+        for attempt in range(3):
+            try:
+                resp = requests.get(service_url, timeout=5)
+                resp.raise_for_status()
+                jsondata = resp.json()
+                break
+            except requests.RequestException as exp:
+                LOG.info(
+                    "Attempt %s failed for URL %s: %s",
+                    attempt + 1,
+                    service_url,
+                    exp,
+                )
+                if attempt == 2:
+                    raise RuntimeError(
+                        f"Failed to fetch network data from {service_url}"
+                    ) from exp
 
-    def get_threading_id(self, sid, valid) -> str:
+        for row in jsondata["stations"]:
+            self.sts[row["id"]] = dict(row)
+            for col in ["archive_begin", "archive_end", "modified"]:
+                val = row.get(col)
+                if val is None:
+                    continue
+                try:
+                    self.sts[row["id"]][col] = datetime.strptime(
+                        val, "%Y-%m-%dT%H:%M:%S%z"
+                    )
+                except ValueError as exp:
+                    self.sts[row["id"]][col] = None
+                    LOG.debug(
+                        "Failed to parse datetime for column %s "
+                        "with value %s: %s",
+                        col,
+                        val,
+                        exp,
+                    )
+            for entry in row["threading"]:
+                for col in ["begin_date", "end_date"]:
+                    val = entry.get(col)
+                    if val is None:
+                        continue
+                    try:
+                        entry[col] = datetime.strptime(val, "%Y-%m-%d").date()
+                    except ValueError as exp:
+                        entry[col] = None
+                        LOG.debug(
+                            "Failed to parse threading date for column %s "
+                            "with value %s: %s",
+                            col,
+                            val,
+                            exp,
+                        )
+
+    def get_threading_id(self, sid, valid: date) -> str | None:
         """Return a station identifier (not iemid) based on threading.
 
         Lookup what the threaded station identifier is based on this given
@@ -93,7 +109,7 @@ class Table:
             return self.get_id_by_key("iemid", tinfo["iemid"])
         return None
 
-    def get_id_by_key(self, key, value) -> str:
+    def get_id_by_key(self, key, value) -> str | None:
         """Find a station id by a given attribute = value.
 
         Args:
@@ -103,7 +119,7 @@ class Table:
         Returns:
           station_id
         """
-        for sid in self.sts:
-            if self.sts[sid].get(key) == value:
+        for sid, info in self.sts.items():
+            if info.get(key) == value:
                 return sid
         return None

@@ -37,6 +37,15 @@ Or:
 
 1. Install `pyiem` via `conda` using the `conda-forge` channel.
 
+Environment variables used by this library
+------------------------------------------
+
+| Variable Name | Description | Default |
+| --- | --- | --- |
+| `CARTOPY_DATA_DIR` | Standard variable typically already defined with cartopy | None |
+| `CARTOPY_OFFLINE_SHARED` | Directory holding cartopy's data | None |
+| `PYIEM_MEMCACHED_SERVER` | server:port for memcached | `iem-memcached:11211` |
+
 How to use NWS product ingestors
 --------------------------------
 

@@ -10,9 +10,16 @@ All notable changes to this library are documented in this file.
 - Corrected provision of summary variables to `observation.summary_update` with
   a new `force_` prefixed nomenclature to avoid greatest/least summarization.
 - Migrate to updated RAOB storage schema (akrherz/iem-database raob schema 2).
+- Use IEM web service to populate `pyiem.network.Table()` instead of database
+  call.
 
 ### New Features
 
+- Add `pyiem.envvars`, with a `EnvVars` `StrEnum` to store environment
+  variables used by this library.
+- Add `pyiem.memcache`, a fault-tolerant helper built on a thread-safe pooled
+  client with get/set/add/delete/touch/incr/decr, bulk, and caching helpers.
+  The server is configured via `PYIEM_MEMCACHED_SERVER`.
 - Improve MRMS grib fetcher logic and prioritize AWS Open Data.
 - Support SCN26-95, implementation of new SPC Day 4-8 outlooks. This makes a
   life choice to assign the morning updates both to cycle 10. For more info,
