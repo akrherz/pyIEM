@@ -28,6 +28,38 @@ def test_make_key():
     assert memcache.make_key("has space") != "pyiem:has space"
     long_key = memcache.make_key("x" * 500)
     assert len(long_key) < 250
+    unicode_key = memcache.make_key("café")
+    assert unicode_key.isascii()
+    assert memcache.get_memcache_client().check_key(unicode_key)
+    awkward_prefix_key = memcache.make_key("café", prefix="é" * 300)
+    assert awkward_prefix_key.isascii()
+    assert memcache.get_memcache_client().check_key(awkward_prefix_key)
+    for prefix in ("has whitespace", "x" * 220):
+        key = memcache.make_key("part", prefix=prefix)
+        assert len(key.encode("utf-8")) <= 250
+        assert memcache.get_memcache_client().check_key(key)
+
+
+def test_memcached_decorator_unicode_argument():
+    """Decorated string arguments produce valid memcached keys."""
+    client = memcache.get_memcache_client()
+    captured = []
+
+    def get_or_set(key, factory, expire):
+        captured.append(key)
+        return factory()
+
+    with mock.patch.object(memcache, "get_or_set_memcache_value", get_or_set):
+
+        @memcache.memcached()
+        def greet(name):
+            return f"Hello {name}"
+
+        assert greet("café") == "Hello café"
+
+    assert len(captured) == 1
+    assert captured[0].isascii()
+    assert client.check_key(captured[0])
 
 
 def test_serde():
@@ -49,6 +81,21 @@ def test_failure_backoff():
         assert memcache.incr_memcache_value("a") is None
     assert client.get.call_count == 1
     assert client.set.call_count == 0
+    memcache._state["down_until"] = 0.0
+
+
+def test_pool_acquisition_failure_uses_operation_defaults():
+    """Pool exhaustion returns each operation's normal failure default."""
+    memcache._state["down_until"] = 0.0
+    client = mock.Mock()
+    client.get.side_effect = RuntimeError("Too many objects")
+    client.set.side_effect = RuntimeError("Too many objects")
+    with mock.patch.object(memcache, "get_memcache_client", lambda: client):
+        assert memcache.get_memcache_value("a", "missing") == "missing"
+        memcache._state["down_until"] = 0.0
+        assert memcache.set_memcache_value("a", "value") is False
+    assert client.get.call_count == 1
+    assert client.set.call_count == 1
     memcache._state["down_until"] = 0.0
 
 

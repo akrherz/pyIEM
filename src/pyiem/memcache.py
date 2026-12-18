@@ -74,12 +74,19 @@ def get_memcache_client() -> PooledClient:
 def make_key(*parts: Any, prefix: str = "pyiem") -> str:
     """Build a valid memcache key, hashing when too long or unsafe."""
     key = ":".join([prefix, *[str(p) for p in parts]])
-    if len(key.encode("utf-8")) > MAX_KEY_LENGTH or any(
-        ord(c) <= 32 or ord(c) == 127 for c in key
+    key_bytes = key.encode("utf-8")
+    if len(key_bytes) <= MAX_KEY_LENGTH and all(
+        32 < ord(c) < 127 for c in key
     ):
-        digest = hashlib.sha1(key.encode("utf-8")).hexdigest()  # noqa: S324
-        return f"{prefix}:sha1:{digest}"
-    return key
+        return key
+
+    digest = hashlib.sha1(key_bytes).hexdigest()  # noqa: S324
+    hashed_key = f"{prefix}:sha1:{digest}"
+    if len(hashed_key.encode("utf-8")) > MAX_KEY_LENGTH or any(
+        not 32 < ord(c) < 127 for c in hashed_key
+    ):
+        return f"pyiem:sha1:{digest}"
+    return hashed_key
 
 
 def _cmd(name: str, *args, default=None, **kwargs):
@@ -88,7 +95,7 @@ def _cmd(name: str, *args, default=None, **kwargs):
         return default
     try:
         return getattr(get_memcache_client(), name)(*args, **kwargs)
-    except (MemcacheError, OSError, ValueError) as exp:
+    except (MemcacheError, OSError, RuntimeError, ValueError) as exp:
         _state["down_until"] = time.monotonic() + BACKOFF_SECONDS
         LOG.warning("Memcache %s failed: %s", name, exp)
         return default

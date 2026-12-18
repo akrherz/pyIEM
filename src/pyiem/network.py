@@ -27,7 +27,7 @@ class Table:
 
         if isinstance(network, str):
             network = [network]
-        if len(network) >= 10:
+        if len(network) > 10:
             raise ValueError("Can not specify more than 10 networks at a time")
 
         # This is the IEM fronted by Cloud Flare
@@ -41,6 +41,7 @@ class Table:
                 resp = requests.get(service_url, timeout=5)
                 resp.raise_for_status()
                 jsondata = resp.json()
+                break
             except requests.RequestException as exp:
                 LOG.info(
                     "Attempt %s failed for URL %s: %s",
