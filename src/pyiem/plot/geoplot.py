@@ -74,7 +74,7 @@ from pyiem.reference import (
     Z_OVERLAY2,
     Z_POLITICAL,
 )
-from pyiem.util import LOG, load_geodf, ssw, utc
+from pyiem.util import LOG, archive_fetch, load_geodf, ssw, utc
 
 # geopandas currently emits this as parquet is unstable.
 warnings.filterwarnings("ignore", message=".*implementation of Parquet.*")
@@ -1503,31 +1503,27 @@ class MapPlot:
             "GUM",
         ]:
             compsector = "gu"
-        baseurl = valid.strftime(
-            "https://mesonet.agron.iastate.edu/archive/data/%Y/%m/%d/"
-            f"GIS/{compsector}comp/{product.lower()}_%Y%m%d%H%M."
+        ppath = valid.strftime(
+            f"%Y/%m/%d/GIS/{compsector}comp/{product.lower()}_%Y%m%d%H%M."
         )
-        try:
-            resp_png = requests.get(f"{baseurl}png", timeout=10)
-            resp_png.raise_for_status()
-            resp_wld = requests.get(f"{baseurl}wld", timeout=10)
-            resp_wld.raise_for_status()
-        except requests.exceptions.RequestException as exp:
-            LOG.warning(exp)
-            return None
-        # World file defines the center of the upper left pixel
-        (dx, _, _, dy, west, north) = [
-            float(x) for x in resp_wld.content.decode("ascii").split("\n")
-        ]
-        west_edge = west - dx / 2.0
-        north_edge = north + dy / 2.0
-        bio = BytesIO(resp_png.content)
-        bio.seek(0)
-        with Image.open(bio) as pilimg:
-            # Horrid hack, the IEM archive added a placeholder file that was
-            # RGB instead of mode=P
-            _zeros = np.zeros((100, 100))
-            im = np.asarray(pilimg) if pilimg.size != (100, 100) else _zeros
+        with archive_fetch(f"{ppath}png") as pngfn:
+            if pngfn is None:
+                return None
+            with archive_fetch(f"{ppath}wld") as wldfn:
+                if wldfn is None:
+                    return None
+                with open(wldfn, "r") as wldfh:
+                    # World file defines the center of the upper left pixel
+                    (dx, _, _, dy, west, north) = [
+                        float(x) for x in wldfh.read().split("\n")
+                    ]
+            west_edge = west - dx / 2.0
+            north_edge = north + dy / 2.0
+            with Image.open(pngfn) as pil:
+                # Horrid hack, the IEM archive added a placeholder file of
+                # RGB instead of mode=P
+                _zeros = np.zeros((100, 100))
+                im = np.asarray(pil) if pil.size != (100, 100) else _zeros
 
         ramp = ramp2df(f"composite_{product.lower()}")
         cmap = mpcolors.ListedColormap(
