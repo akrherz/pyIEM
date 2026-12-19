@@ -1,0 +1,7 @@
+pyiem.memcache module
+=====================
+
+.. automodule:: pyiem.memcache
+   :members:
+   :show-inheritance:
+   :undoc-members:

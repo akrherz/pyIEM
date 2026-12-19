@@ -25,11 +25,13 @@ Submodules
    pyiem.database
    pyiem.datatypes
    pyiem.dep
+   pyiem.envvars
    pyiem.era5land
    pyiem.exceptions
    pyiem.geom_util
    pyiem.htmlgen
    pyiem.iemre
+   pyiem.memcache
    pyiem.meteorology
    pyiem.mrms
    pyiem.network

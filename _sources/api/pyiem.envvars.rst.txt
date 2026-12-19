@@ -1,0 +1,7 @@
+pyiem.envvars module
+====================
+
+.. automodule:: pyiem.envvars
+   :members:
+   :show-inheritance:
+   :undoc-members:

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>pyiem package &#8212; pyIEM 1.29.0.post39+g10683bc82</title>
+    <title>pyiem package &#8212; pyIEM 1.29.0.post49+g5198cb98c</title>
   
   
   
@@ -26,19 +26,19 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=cd65b3d4"></script>
+    <script src="../_static/documentation_options.js?v=9b3f6833"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/pyiem';</script>
@@ -50,8 +50,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.29.0.post39+g10683bc82" />
-    <meta name="docbuild:last-update" content="Dec 18, 2026"/>
+  <meta name="docsearch:version" content="1.29.0.post49+g5198cb98c" />
+    <meta name="docbuild:last-update" content="Dec 19, 2026"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -119,7 +119,7 @@
   
   
   
-    <p class="title logo__title">pyIEM 1.29.0.post39+g10683bc82</p>
+    <p class="title logo__title">pyIEM 1.29.0.post49+g5198cb98c</p>
   
 </a></div>
     
@@ -510,11 +510,13 @@
 <li class="toctree-l1"><a class="reference internal" href="pyiem.database.html">pyiem.database module</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pyiem.datatypes.html">pyiem.datatypes module</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pyiem.dep.html">pyiem.dep module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pyiem.envvars.html">pyiem.envvars module</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pyiem.era5land.html">pyiem.era5land module</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pyiem.exceptions.html">pyiem.exceptions module</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pyiem.geom_util.html">pyiem.geom_util module</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pyiem.htmlgen.html">pyiem.htmlgen module</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pyiem.iemre.html">pyiem.iemre module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pyiem.memcache.html">pyiem.memcache module</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pyiem.meteorology.html">pyiem.meteorology module</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pyiem.mrms.html">pyiem.mrms module</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pyiem.network.html">pyiem.network module</a></li>
@@ -948,6 +950,16 @@
 <li class="toctree-l2"><a class="reference internal" href="pyiem.dep.html#pyiem.dep.read_crop"><code class="docutils literal notranslate"><span class="pre">read_crop()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="pyiem.envvars.html">pyiem.envvars module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="pyiem.envvars.html#pyiem.envvars.EnvVars"><code class="docutils literal notranslate"><span class="pre">EnvVars</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pyiem.envvars.html#pyiem.envvars.EnvVars.PYIEM_MEMCACHED_SERVER"><code class="docutils literal notranslate"><span class="pre">EnvVars.PYIEM_MEMCACHED_SERVER</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyiem.envvars.html#pyiem.envvars.EnvVars.CARTOPY_OFFLINE_SHARED"><code class="docutils literal notranslate"><span class="pre">EnvVars.CARTOPY_OFFLINE_SHARED</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyiem.envvars.html#pyiem.envvars.EnvVars.CARTOPY_DATA_DIR"><code class="docutils literal notranslate"><span class="pre">EnvVars.CARTOPY_DATA_DIR</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyiem.envvars.html#pyiem.envvars.EnvVars.TEST_DATA_DIR"><code class="docutils literal notranslate"><span class="pre">EnvVars.TEST_DATA_DIR</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="pyiem.era5land.html">pyiem.era5land module</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="pyiem.era5land.html#pyiem.era5land.find_ij"><code class="docutils literal notranslate"><span class="pre">find_ij()</span></code></a></li>
 </ul>
@@ -999,6 +1011,22 @@
 <li class="toctree-l2"><a class="reference internal" href="pyiem.iemre.html#pyiem.iemre.get_gid"><code class="docutils literal notranslate"><span class="pre">get_gid()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="pyiem.iemre.html#pyiem.iemre.grb2iemre"><code class="docutils literal notranslate"><span class="pre">grb2iemre()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="pyiem.iemre.html#pyiem.iemre.reproject2iemre"><code class="docutils literal notranslate"><span class="pre">reproject2iemre()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="pyiem.memcache.html">pyiem.memcache module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="pyiem.memcache.html#pyiem.memcache.get_memcache_client"><code class="docutils literal notranslate"><span class="pre">get_memcache_client()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyiem.memcache.html#pyiem.memcache.make_key"><code class="docutils literal notranslate"><span class="pre">make_key()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyiem.memcache.html#pyiem.memcache.get_memcache_value"><code class="docutils literal notranslate"><span class="pre">get_memcache_value()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyiem.memcache.html#pyiem.memcache.get_memcache_values"><code class="docutils literal notranslate"><span class="pre">get_memcache_values()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyiem.memcache.html#pyiem.memcache.set_memcache_value"><code class="docutils literal notranslate"><span class="pre">set_memcache_value()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyiem.memcache.html#pyiem.memcache.set_memcache_values"><code class="docutils literal notranslate"><span class="pre">set_memcache_values()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyiem.memcache.html#pyiem.memcache.add_memcache_value"><code class="docutils literal notranslate"><span class="pre">add_memcache_value()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyiem.memcache.html#pyiem.memcache.delete_memcache_value"><code class="docutils literal notranslate"><span class="pre">delete_memcache_value()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyiem.memcache.html#pyiem.memcache.touch_memcache_value"><code class="docutils literal notranslate"><span class="pre">touch_memcache_value()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyiem.memcache.html#pyiem.memcache.incr_memcache_value"><code class="docutils literal notranslate"><span class="pre">incr_memcache_value()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyiem.memcache.html#pyiem.memcache.decr_memcache_value"><code class="docutils literal notranslate"><span class="pre">decr_memcache_value()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyiem.memcache.html#pyiem.memcache.get_or_set_memcache_value"><code class="docutils literal notranslate"><span class="pre">get_or_set_memcache_value()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyiem.memcache.html#pyiem.memcache.memcached"><code class="docutils literal notranslate"><span class="pre">memcached()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="pyiem.meteorology.html">pyiem.meteorology module</a><ul>
@@ -1244,8 +1272,8 @@ useful to others!?!?</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1278,7 +1306,7 @@ useful to others!?!?</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
