@@ -34,6 +34,7 @@ All notable changes to this library are documented in this file.
 - Improve/fix typing with `observation.Observation` and raise `ValueError` on
   incorrectly provided arguments.
 - Improve windrose hour label in the case of upper air plots.
+- Update GHCNh processing to reflect current NCEI schema reality.
 
 ## **1.29.0** (20 Nov 2026)
 

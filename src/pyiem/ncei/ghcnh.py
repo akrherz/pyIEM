@@ -70,13 +70,15 @@ def build_dialect(line: str) -> dict[str, int]:
         "pres_wx_aw1": colnames.index("pres_wx_AW1"),  # code
         "pres_wx_aw2": colnames.index("pres_wx_AW2"),  # code
         "pres_wx_aw3": colnames.index("pres_wx_AW3"),  # code
-        "skyc1": colnames.index("sky_cover_1"),  # octas
-        "skyl1": colnames.index("sky_cover_baseht_1"),  # meters
-        "skyc2": colnames.index("sky_cover_2"),  # octas
-        "skyl2": colnames.index("sky_cover_baseht_2"),  # meters
-        "skyc3": colnames.index("sky_cover_3"),  # octas
-        "skyl3": colnames.index("sky_cover_baseht_3"),  # meters
-        "remarks": colnames.index("remarks"),
+        "skyc1": colnames.index("sky_cover_layer_1"),  # octas
+        "skyl1": colnames.index("sky_cover_layer_baseht_1"),  # meters
+        "skyc2": colnames.index("sky_cover_layer_2"),  # octas
+        "skyl2": colnames.index("sky_cover_layer_baseht_2"),  # meters
+        "skyc3": colnames.index("sky_cover_layer_3"),  # octas
+        "skyl3": colnames.index("sky_cover_layer_baseht_3"),  # meters
+        "skyc4": colnames.index("sky_cover_layer_4"),  # octas
+        "skyl4": colnames.index("sky_cover_layer_baseht_4"),  # meters
+        "remarks": colnames.index("REM"),
     }
 
 
@@ -170,7 +172,7 @@ def process_line(line: str, dialect: dict[str, int]) -> dict:
             else:
                 ob[f"p{hr:02.0f}i"] = round((MM * val).to(INCH).m, 2)
 
-    for i in range(1, 4):
+    for i in range(1, 5):
         val = tokens[dialect[f"skyc{i}"]]
         if val not in [""] and val.find(":") > 0:
             ob[f"skyc{i}"] = val.split(":")[0]
