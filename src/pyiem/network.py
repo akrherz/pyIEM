@@ -12,7 +12,11 @@ class Table:
     """Our class"""
 
     def __init__(
-        self, network: str | list[str], cursor=None, only_online: bool = True
+        self,
+        network: str | list[str] | None = None,
+        cursor=None,
+        only_online: bool = True,
+        networkclass: str | None = None,
     ):
         """A class representing a network(s) of IEM metadata
 
@@ -22,19 +26,27 @@ class Table:
           cursor: deprecated as data generated via web request
           only_online (bool,optional): Should the listing of stations include
             only those that are currently flagged as online.
+          networkclass (str,optional): A network class identifier that is
+            generally a wildcard match, ie ASOS, CLIMATE, COOP, DCP, etc...
         """
         self.sts: dict[str, dict] = OrderedDict()
-
-        if isinstance(network, str):
-            network = [network]
-        if len(network) > 10:
-            raise ValueError("Can not specify more than 10 networks at a time")
+        if networkclass is not None:
+            urlpart = f"networkclass={networkclass}"
+        else:
+            if network is None:
+                return
+            if isinstance(network, str):
+                network = [network]
+            if len(network) > 10:
+                raise ValueError(
+                    "Can not specify more than 10 networks at a time"
+                )
+            urlpart = f"network={','.join(network)}"
 
         # This is the IEM fronted by Cloud Flare
         service_url = (
             "https://iem.weather.im/json/network.py?"
-            f"network={','.join(network)}&"
-            f"only_online={'1' if only_online else '0'}"
+            f"{urlpart}&only_online={'1' if only_online else '0'}"
         )
         for attempt in range(3):
             try:

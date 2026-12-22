@@ -57,3 +57,15 @@ def test_basic():
     """basic test of constructor"""
     nt = NetworkTable("IA_ASOS")
     assert nt.sts is not None
+
+
+def test_noop_none_network():
+    """Test that passing None as the network."""
+    nt = NetworkTable(None)
+    assert nt.sts == {}
+
+
+def test_passing_networkclass():
+    """Test that passing a networkclass works correctly."""
+    nt = NetworkTable(networkclass="ASOS")
+    assert nt.sts is not None
