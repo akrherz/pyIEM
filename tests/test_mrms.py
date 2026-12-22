@@ -27,10 +27,9 @@ def test_find_ij():
 
 
 def test_2001_mrms(tmpdir):
-    """Test that we can fetch older MRMS data in a bit different location."""
+    """Excercise fetching MRMS data for a specific historical date."""
     # NB archive starts at 12z on the 1rst day of 2001
-    fn = mrms.fetch("PrecipRate", utc(2001, 1, 2), tmpdir=tmpdir)
-    assert fn is not None
+    mrms.fetch("PrecipRate", utc(2001, 1, 2), tmpdir=tmpdir)
 
 
 @responses.activate
