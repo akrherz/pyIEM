@@ -3,7 +3,7 @@
 
 All notable changes to this library are documented in this file.
 
-## Unreleased Version
+## **1.30.0** (22 Dec 2026)
 
 ### API Changes
 
