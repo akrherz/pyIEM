@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pyiem.network &#8212; pyIEM 1.29.0.post49+g5198cb98c</title>
+    <title>pyiem.network &#8212; pyIEM 1.29.0.post53+gf507f1284</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=9b3f6833"></script>
+    <script src="../../_static/documentation_options.js?v=d23e91b6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/pyiem/network';</script>
@@ -47,8 +47,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.29.0.post49+g5198cb98c" />
-    <meta name="docbuild:last-update" content="Dec 19, 2026"/>
+  <meta name="docsearch:version" content="1.29.0.post53+gf507f1284" />
+    <meta name="docbuild:last-update" content="Dec 22, 2026"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -116,7 +116,7 @@
   
   
   
-    <p class="title logo__title">pyIEM 1.29.0.post49+g5198cb98c</p>
+    <p class="title logo__title">pyIEM 1.29.0.post53+gf507f1284</p>
   
 </a></div>
     
@@ -467,7 +467,11 @@
 <span class="w">    </span><span class="sd">"""Our class"""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">network</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">cursor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">only_online</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">network</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">cursor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">only_online</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">networkclass</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""A class representing a network(s) of IEM metadata</span>
 
@@ -477,19 +481,27 @@
 <span class="sd">          cursor: deprecated as data generated via web request</span>
 <span class="sd">          only_online (bool,optional): Should the listing of stations include</span>
 <span class="sd">            only those that are currently flagged as online.</span>
+<span class="sd">          networkclass (str,optional): A network class identifier that is</span>
+<span class="sd">            generally a wildcard match, ie ASOS, CLIMATE, COOP, DCP, etc...</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">sts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="n">OrderedDict</span><span class="p">()</span>
-
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">network</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-            <span class="n">network</span> <span class="o">=</span> <span class="p">[</span><span class="n">network</span><span class="p">]</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">network</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Can not specify more than 10 networks at a time"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">networkclass</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">urlpart</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"networkclass=</span><span class="si">{</span><span class="n">networkclass</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">network</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">return</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">network</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+                <span class="n">network</span> <span class="o">=</span> <span class="p">[</span><span class="n">network</span><span class="p">]</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">network</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="s2">"Can not specify more than 10 networks at a time"</span>
+                <span class="p">)</span>
+            <span class="n">urlpart</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"network=</span><span class="si">{</span><span class="s1">','</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">network</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
 
         <span class="c1"># This is the IEM fronted by Cloud Flare</span>
         <span class="n">service_url</span> <span class="o">=</span> <span class="p">(</span>
             <span class="s2">"https://iem.weather.im/json/network.py?"</span>
-            <span class="sa">f</span><span class="s2">"network=</span><span class="si">{</span><span class="s1">','</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">network</span><span class="p">)</span><span class="si">}</span><span class="s2">&amp;"</span>
-            <span class="sa">f</span><span class="s2">"only_online=</span><span class="si">{</span><span class="s1">'1'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">only_online</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'0'</span><span class="si">}</span><span class="s2">"</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">urlpart</span><span class="si">}</span><span class="s2">&amp;only_online=</span><span class="si">{</span><span class="s1">'1'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">only_online</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'0'</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
         <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
             <span class="k">try</span><span class="p">:</span>
