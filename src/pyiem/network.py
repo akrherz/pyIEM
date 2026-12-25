@@ -17,6 +17,8 @@ class Table:
         cursor=None,
         only_online: bool = True,
         networkclass: str | None = None,
+        timeout: int = 10,
+        retries: int = 2,
     ):
         """A class representing a network(s) of IEM metadata
 
@@ -28,6 +30,10 @@ class Table:
             only those that are currently flagged as online.
           networkclass (str,optional): A network class identifier that is
             generally a wildcard match, ie ASOS, CLIMATE, COOP, DCP, etc...
+          timeout (int,optional): The number of seconds to wait for a response
+            from the IEM service before timing out. Defaults to 10 seconds.
+          retries (int,optional): The number of times to retry the request in
+            case of failure. Defaults to 2.
         """
         self.sts: dict[str, dict] = OrderedDict()
         if networkclass is not None:
@@ -48,9 +54,9 @@ class Table:
             "https://iem.weather.im/json/network.py?"
             f"{urlpart}&only_online={'1' if only_online else '0'}"
         )
-        for attempt in range(3):
+        for attempt in range(retries):
             try:
-                resp = requests.get(service_url, timeout=5)
+                resp = requests.get(service_url, timeout=timeout)
                 resp.raise_for_status()
                 jsondata = resp.json()
                 break
@@ -61,9 +67,10 @@ class Table:
                     service_url,
                     exp,
                 )
-                if attempt == 2:
+                if attempt == retries - 1:
                     raise RuntimeError(
-                        f"Failed to fetch network data from {service_url}"
+                        f"Failed to fetch network data from {service_url} "
+                        f"after {retries} attempts of {timeout} seconds per."
                     ) from exp
 
         for row in jsondata["stations"]:

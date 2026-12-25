@@ -3,6 +3,17 @@
 
 All notable changes to this library are documented in this file.
 
+## Unreleased Version
+
+### API Changes
+
+### New Features
+
+- Lengthen pyiem.network.Table timeout to ten seconds and make two attempts.
+  Add knobs to control each behaviour.
+
+### Bug Fixes
+
 ## **1.30.0** (22 Dec 2026)
 
 ### API Changes
