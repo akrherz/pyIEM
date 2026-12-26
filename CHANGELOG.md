@@ -7,6 +7,8 @@ All notable changes to this library are documented in this file.
 
 ### API Changes
 
+- Delete pyiem.autoplot as functionality moved downstream to akrherz/iem repo.
+
 ### New Features
 
 - Lengthen pyiem.network.Table timeout to ten seconds and make two attempts.
