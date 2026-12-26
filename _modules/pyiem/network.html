@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pyiem.network &#8212; pyIEM 1.29.0.post53+gf507f1284</title>
+    <title>pyiem.network &#8212; pyIEM 1.30.0.post4+g07628b15c</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=d23e91b6"></script>
+    <script src="../../_static/documentation_options.js?v=f8df613f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/pyiem/network';</script>
@@ -47,8 +47,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.29.0.post53+gf507f1284" />
-    <meta name="docbuild:last-update" content="Dec 22, 2026"/>
+  <meta name="docsearch:version" content="1.30.0.post4+g07628b15c" />
+    <meta name="docbuild:last-update" content="Dec 26, 2026"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -116,7 +116,7 @@
   
   
   
-    <p class="title logo__title">pyIEM 1.29.0.post53+gf507f1284</p>
+    <p class="title logo__title">pyIEM 1.30.0.post4+g07628b15c</p>
   
 </a></div>
     
@@ -472,6 +472,8 @@
         <span class="n">cursor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">only_online</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">networkclass</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>
+        <span class="n">retries</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""A class representing a network(s) of IEM metadata</span>
 
@@ -483,6 +485,10 @@
 <span class="sd">            only those that are currently flagged as online.</span>
 <span class="sd">          networkclass (str,optional): A network class identifier that is</span>
 <span class="sd">            generally a wildcard match, ie ASOS, CLIMATE, COOP, DCP, etc...</span>
+<span class="sd">          timeout (int,optional): The number of seconds to wait for a response</span>
+<span class="sd">            from the IEM service before timing out. Defaults to 10 seconds.</span>
+<span class="sd">          retries (int,optional): The number of times to retry the request in</span>
+<span class="sd">            case of failure. Defaults to 2.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">sts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="n">OrderedDict</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">networkclass</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -503,9 +509,9 @@
             <span class="s2">"https://iem.weather.im/json/network.py?"</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">urlpart</span><span class="si">}</span><span class="s2">&amp;only_online=</span><span class="si">{</span><span class="s1">'1'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">only_online</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'0'</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
-        <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">retries</span><span class="p">):</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">service_url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+                <span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">service_url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
                 <span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
                 <span class="n">jsondata</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
                 <span class="k">break</span>
@@ -516,9 +522,10 @@
                     <span class="n">service_url</span><span class="p">,</span>
                     <span class="n">exp</span><span class="p">,</span>
                 <span class="p">)</span>
-                <span class="k">if</span> <span class="n">attempt</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">attempt</span> <span class="o">==</span> <span class="n">retries</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
                     <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"Failed to fetch network data from </span><span class="si">{</span><span class="n">service_url</span><span class="si">}</span><span class="s2">"</span>
+                        <span class="sa">f</span><span class="s2">"Failed to fetch network data from </span><span class="si">{</span><span class="n">service_url</span><span class="si">}</span><span class="s2"> "</span>
+                        <span class="sa">f</span><span class="s2">"after </span><span class="si">{</span><span class="n">retries</span><span class="si">}</span><span class="s2"> attempts of </span><span class="si">{</span><span class="n">timeout</span><span class="si">}</span><span class="s2"> seconds per."</span>
                     <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exp</span>
 
         <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">jsondata</span><span class="p">[</span><span class="s2">"stations"</span><span class="p">]:</span>
