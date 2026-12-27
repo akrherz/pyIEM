@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>pyiem.envvars module &#8212; pyIEM 1.30.0.post4+g07628b15c</title>
+    <title>pyiem.envvars module &#8212; pyIEM 1.30.0.post6+g0992a40b3</title>
   
   
   
@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=f8df613f"></script>
+    <script src="../_static/documentation_options.js?v=03a4c48f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/pyiem.envvars';</script>
@@ -50,8 +50,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.30.0.post4+g07628b15c" />
-    <meta name="docbuild:last-update" content="Dec 26, 2026"/>
+  <meta name="docsearch:version" content="1.30.0.post6+g0992a40b3" />
+    <meta name="docbuild:last-update" content="Dec 27, 2026"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -119,7 +119,7 @@
   
   
   
-    <p class="title logo__title">pyIEM 1.30.0.post4+g07628b15c</p>
+    <p class="title logo__title">pyIEM 1.30.0.post6+g0992a40b3</p>
   
 </a></div>
     
@@ -247,7 +247,7 @@
           
           
           
-          <a href="https://mesonet.agron.iastate.edu" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
+          <a href="https://iem.weather.im" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
         </li>
 </ul></div>
       
@@ -392,7 +392,7 @@
           
           
           
-          <a href="https://mesonet.agron.iastate.edu" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
+          <a href="https://iem.weather.im" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
         </li>
 </ul></div>
         
@@ -597,31 +597,39 @@
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.StrEnum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">StrEnum</span></code></a></p>
 <p>Environment variables used by pyIEM.</p>
 <dl class="py attribute">
+<dt class="sig sig-object py" id="pyiem.envvars.EnvVars.PYIEM_IEM_HOSTNAME">
+<span class="sig-name descname"><span class="pre">PYIEM_IEM_HOSTNAME</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'PYIEM_IEM_HOSTNAME'</span></span><a class="headerlink" href="#pyiem.envvars.EnvVars.PYIEM_IEM_HOSTNAME" title="Link to this definition">#</a></dt>
+<dd><p>Hostname of the IEM server, defaulted to <code class="docutils literal notranslate"><span class="pre">iem.weather.im</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="pyiem.envvars.EnvVars.PYIEM_MEMCACHED_SERVER">
 <span class="sig-name descname"><span class="pre">PYIEM_MEMCACHED_SERVER</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'PYIEM_MEMCACHED_SERVER'</span></span><a class="headerlink" href="#pyiem.envvars.EnvVars.PYIEM_MEMCACHED_SERVER" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">host:port</span></code> of the memcached server, default <code class="docutils literal notranslate"><span class="pre">iem-memcached:11211</span></code>.</p>
 </dd></dl>
 
-<dl class="py attribute">
-<dt class="sig sig-object py" id="pyiem.envvars.EnvVars.CARTOPY_OFFLINE_SHARED">
-<span class="sig-name descname"><span class="pre">CARTOPY_OFFLINE_SHARED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'CARTOPY_OFFLINE_SHARED'</span></span><a class="headerlink" href="#pyiem.envvars.EnvVars.CARTOPY_OFFLINE_SHARED" title="Link to this definition">#</a></dt>
-<dd><p>Directory with Cartopy data files, takes precedence over
-<code class="docutils literal notranslate"><span class="pre">CARTOPY_DATA_DIR</span></code> when drawing natural earth features.</p>
 </dd></dl>
 
-<dl class="py attribute">
-<dt class="sig sig-object py" id="pyiem.envvars.EnvVars.CARTOPY_DATA_DIR">
-<span class="sig-name descname"><span class="pre">CARTOPY_DATA_DIR</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'CARTOPY_DATA_DIR'</span></span><a class="headerlink" href="#pyiem.envvars.EnvVars.CARTOPY_DATA_DIR" title="Link to this definition">#</a></dt>
-<dd><p>Fallback directory with Cartopy data files.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="pyiem.envvars.get_iem_hostname">
+<span class="sig-prename descclassname"><span class="pre">pyiem.envvars.</span></span><span class="sig-name descname"><span class="pre">get_iem_hostname</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyiem/envvars.html#get_iem_hostname"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyiem.envvars.get_iem_hostname" title="Link to this definition">#</a></dt>
+<dd><p>Fetch the IEM hostname from the environment.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
 </dd></dl>
 
-<dl class="py attribute">
-<dt class="sig sig-object py" id="pyiem.envvars.EnvVars.TEST_DATA_DIR">
-<span class="sig-name descname"><span class="pre">TEST_DATA_DIR</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'TEST_DATA_DIR'</span></span><a class="headerlink" href="#pyiem.envvars.EnvVars.TEST_DATA_DIR" title="Link to this definition">#</a></dt>
-<dd><p>Data directory consulted by pooch, defaulted to <code class="docutils literal notranslate"><span class="pre">/tmp</span></code> by
-<code class="docutils literal notranslate"><span class="pre">pyiem.plot.use_agg</span></code> when unset.</p>
-</dd></dl>
-
+<dl class="py function">
+<dt class="sig sig-object py" id="pyiem.envvars.get_memcached_server">
+<span class="sig-prename descclassname"><span class="pre">pyiem.envvars.</span></span><span class="sig-name descname"><span class="pre">get_memcached_server</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyiem/envvars.html#get_memcached_server"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyiem.envvars.get_memcached_server" title="Link to this definition">#</a></dt>
+<dd><p>Fetch the memcached server from the environment.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 </section>
@@ -674,12 +682,12 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pyiem.envvars.EnvVars"><code class="docutils literal notranslate"><span class="pre">EnvVars</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyiem.envvars.EnvVars.PYIEM_IEM_HOSTNAME"><code class="docutils literal notranslate"><span class="pre">EnvVars.PYIEM_IEM_HOSTNAME</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyiem.envvars.EnvVars.PYIEM_MEMCACHED_SERVER"><code class="docutils literal notranslate"><span class="pre">EnvVars.PYIEM_MEMCACHED_SERVER</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyiem.envvars.EnvVars.CARTOPY_OFFLINE_SHARED"><code class="docutils literal notranslate"><span class="pre">EnvVars.CARTOPY_OFFLINE_SHARED</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyiem.envvars.EnvVars.CARTOPY_DATA_DIR"><code class="docutils literal notranslate"><span class="pre">EnvVars.CARTOPY_DATA_DIR</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyiem.envvars.EnvVars.TEST_DATA_DIR"><code class="docutils literal notranslate"><span class="pre">EnvVars.TEST_DATA_DIR</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pyiem.envvars.get_iem_hostname"><code class="docutils literal notranslate"><span class="pre">get_iem_hostname()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pyiem.envvars.get_memcached_server"><code class="docutils literal notranslate"><span class="pre">get_memcached_server()</span></code></a></li>
 </ul>
   </nav></div>
 

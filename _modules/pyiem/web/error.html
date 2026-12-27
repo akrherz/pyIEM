@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pyiem.web.error &#8212; pyIEM 1.30.0.post4+g07628b15c</title>
+    <title>pyiem.web.error &#8212; pyIEM 1.30.0.post6+g0992a40b3</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=f8df613f"></script>
+    <script src="../../../_static/documentation_options.js?v=03a4c48f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/pyiem/web/error';</script>
@@ -47,8 +47,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.30.0.post4+g07628b15c" />
-    <meta name="docbuild:last-update" content="Dec 26, 2026"/>
+  <meta name="docsearch:version" content="1.30.0.post6+g0992a40b3" />
+    <meta name="docbuild:last-update" content="Dec 27, 2026"/>
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -116,7 +116,7 @@
   
   
   
-    <p class="title logo__title">pyIEM 1.30.0.post4+g07628b15c</p>
+    <p class="title logo__title">pyIEM 1.30.0.post6+g0992a40b3</p>
   
 </a></div>
     
@@ -244,7 +244,7 @@
           
           
           
-          <a href="https://mesonet.agron.iastate.edu" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
+          <a href="https://iem.weather.im" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
         </li>
 </ul></div>
       
@@ -387,7 +387,7 @@
           
           
           
-          <a href="https://mesonet.agron.iastate.edu" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
+          <a href="https://iem.weather.im" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
         </li>
 </ul></div>
         
@@ -459,6 +459,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">Connection</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyiem.database</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_sqlalchemy_conn</span><span class="p">,</span> <span class="n">sql_helper</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyiem.envvars</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_iem_hostname</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyiem.templates.iem</span><span class="w"> </span><span class="kn">import</span> <span class="n">TEMPLATE</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyiem.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">utc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyiem.webutil</span><span class="w"> </span><span class="kn">import</span> <span class="n">error_log</span>
@@ -471,8 +472,9 @@
     <span class="s2">"mesonet2.agron.iastate.edu"</span><span class="p">,</span>
     <span class="s2">"mesonet3.agron.iastate.edu"</span><span class="p">,</span>
     <span class="s2">"mesonet4.agron.iastate.edu"</span><span class="p">,</span>
+    <span class="s2">"iem.weather.im"</span><span class="p">,</span>
 <span class="p">]</span>
-<span class="n">COWIMG</span> <span class="o">=</span> <span class="s2">"https://mesonet.agron.iastate.edu/images/cow404.jpg"</span>
+<span class="n">COWIMG</span> <span class="o">=</span> <span class="s2">"https://iem.weather.im/images/cow404.jpg"</span>
 <span class="n">ARCHIVE_BASE_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^/archive/data/(\d</span><span class="si">{4}</span><span class="s2">)/(\d</span><span class="si">{2}</span><span class="s2">)/(\d</span><span class="si">{2}</span><span class="s2">)/"</span><span class="p">)</span>
 <span class="n">ARCHIVE_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
     <span class="sa">r</span><span class="s2">"^/archive/data/(\d</span><span class="si">{4}</span><span class="s2">)/(\d</span><span class="si">{2}</span><span class="s2">)/(\d</span><span class="si">{2}</span><span class="s2">)/(.*)_(\d</span><span class="si">{8}</span><span class="s2">)_?(\d{2,4})"</span>
@@ -533,7 +535,7 @@
         <span class="n">payload</span> <span class="o">=</span> <span class="p">(</span>
             <span class="s2">"This URL appears to be a Web Map Service request, which errored "</span>
             <span class="s2">"out.  Please review the documentation at "</span>
-            <span class="s2">"https://mesonet.agron.iastate.edu/ogc/"</span>
+            <span class="sa">f</span><span class="s2">"https://</span><span class="si">{</span><span class="n">get_iem_hostname</span><span class="p">()</span><span class="si">}</span><span class="s2">/ogc/"</span>
         <span class="p">)</span>
         <span class="n">start_response</span><span class="p">(</span><span class="s2">"400 Bad Request"</span><span class="p">,</span> <span class="p">[(</span><span class="s2">"Content-type"</span><span class="p">,</span> <span class="s2">"text/plain"</span><span class="p">)])</span>
         <span class="k">return</span> <span class="p">[</span><span class="n">payload</span><span class="o">.</span><span class="n">encode</span><span class="p">()]</span>

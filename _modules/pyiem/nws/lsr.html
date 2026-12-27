@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pyiem.nws.lsr &#8212; pyIEM 1.30.0.post4+g07628b15c</title>
+    <title>pyiem.nws.lsr &#8212; pyIEM 1.30.0.post6+g0992a40b3</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=f8df613f"></script>
+    <script src="../../../_static/documentation_options.js?v=03a4c48f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/pyiem/nws/lsr';</script>
@@ -47,8 +47,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.30.0.post4+g07628b15c" />
-    <meta name="docbuild:last-update" content="Dec 26, 2026"/>
+  <meta name="docsearch:version" content="1.30.0.post6+g0992a40b3" />
+    <meta name="docbuild:last-update" content="Dec 27, 2026"/>
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -116,7 +116,7 @@
   
   
   
-    <p class="title logo__title">pyIEM 1.30.0.post4+g07628b15c</p>
+    <p class="title logo__title">pyIEM 1.30.0.post6+g0992a40b3</p>
   
 </a></div>
     
@@ -244,7 +244,7 @@
           
           
           
-          <a href="https://mesonet.agron.iastate.edu" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
+          <a href="https://iem.weather.im" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
         </li>
 </ul></div>
       
@@ -387,7 +387,7 @@
           
           
           
-          <a href="https://mesonet.agron.iastate.edu" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
+          <a href="https://iem.weather.im" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
         </li>
 </ul></div>
         
@@ -459,6 +459,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">quote</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyiem</span><span class="w"> </span><span class="kn">import</span> <span class="n">reference</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyiem.envvars</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_iem_hostname</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyiem.reference</span><span class="w"> </span><span class="kn">import</span> <span class="n">TRACE_VALUE</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyiem.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">html_escape</span>
 
@@ -787,7 +788,7 @@
             <span class="s2">"lat"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_lat</span><span class="p">()),</span>
             <span class="s2">"long"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_lon</span><span class="p">()),</span>
             <span class="s2">"twitter_media"</span><span class="p">:</span> <span class="p">(</span>
-                <span class="s2">"https://mesonet.agron.iastate.edu/plotting/auto/plot/242/"</span>
+                <span class="sa">f</span><span class="s2">"https://</span><span class="si">{</span><span class="n">get_iem_hostname</span><span class="p">()</span><span class="si">}</span><span class="s2">/plotting/auto/plot/242/"</span>
                 <span class="sa">f</span><span class="s2">"pid:</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">product</span><span class="o">.</span><span class="n">get_product_id</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
                 <span class="sa">f</span><span class="s2">"::_:</span><span class="si">{</span><span class="n">quote</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">city</span><span class="p">)</span><span class="si">}</span><span class="s2">.png"</span>
             <span class="p">),</span>

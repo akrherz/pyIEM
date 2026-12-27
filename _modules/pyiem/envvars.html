@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pyiem.envvars &#8212; pyIEM 1.30.0.post4+g07628b15c</title>
+    <title>pyiem.envvars &#8212; pyIEM 1.30.0.post6+g0992a40b3</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=f8df613f"></script>
+    <script src="../../_static/documentation_options.js?v=03a4c48f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/pyiem/envvars';</script>
@@ -47,8 +47,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.30.0.post4+g07628b15c" />
-    <meta name="docbuild:last-update" content="Dec 26, 2026"/>
+  <meta name="docsearch:version" content="1.30.0.post6+g0992a40b3" />
+    <meta name="docbuild:last-update" content="Dec 27, 2026"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -116,7 +116,7 @@
   
   
   
-    <p class="title logo__title">pyIEM 1.30.0.post4+g07628b15c</p>
+    <p class="title logo__title">pyIEM 1.30.0.post6+g0992a40b3</p>
   
 </a></div>
     
@@ -244,7 +244,7 @@
           
           
           
-          <a href="https://mesonet.agron.iastate.edu" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
+          <a href="https://iem.weather.im" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
         </li>
 </ul></div>
       
@@ -387,7 +387,7 @@
           
           
           
-          <a href="https://mesonet.agron.iastate.edu" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
+          <a href="https://iem.weather.im" title="IEM" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-cloud-sun fa-lg" aria-hidden="true"></i><span class="visually-hidden">IEM</span></a>
         </li>
 </ul></div>
         
@@ -453,6 +453,7 @@
   <h1>Source code for pyiem.envvars</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""A reference for environment variables used by the IEM."""</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrEnum</span>
 
 
@@ -461,22 +462,48 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">EnvVars</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Environment variables used by pyIEM."""</span>
 
+    <span class="n">PYIEM_IEM_HOSTNAME</span> <span class="o">=</span> <span class="s2">"PYIEM_IEM_HOSTNAME"</span>
+<span class="w">    </span><span class="sd">"""Hostname of the IEM server, defaulted to ``iem.weather.im``.</span>
+<span class="sd">    """</span>
+
     <span class="n">PYIEM_MEMCACHED_SERVER</span> <span class="o">=</span> <span class="s2">"PYIEM_MEMCACHED_SERVER"</span>
 <span class="w">    </span><span class="sd">"""``host:port`` of the memcached server, default ``iem-memcached:11211``.</span>
-<span class="sd">    """</span>
-
-    <span class="n">CARTOPY_OFFLINE_SHARED</span> <span class="o">=</span> <span class="s2">"CARTOPY_OFFLINE_SHARED"</span>
-<span class="w">    </span><span class="sd">"""Directory with Cartopy data files, takes precedence over</span>
-<span class="sd">    ``CARTOPY_DATA_DIR`` when drawing natural earth features.</span>
-<span class="sd">    """</span>
-
-    <span class="n">CARTOPY_DATA_DIR</span> <span class="o">=</span> <span class="s2">"CARTOPY_DATA_DIR"</span>
-<span class="w">    </span><span class="sd">"""Fallback directory with Cartopy data files."""</span>
-
-    <span class="n">TEST_DATA_DIR</span> <span class="o">=</span> <span class="s2">"TEST_DATA_DIR"</span>
-<span class="w">    </span><span class="sd">"""Data directory consulted by pooch, defaulted to ``/tmp`` by</span>
-<span class="sd">    ``pyiem.plot.use_agg`` when unset.</span>
 <span class="sd">    """</span></div>
+
+
+
+<span class="n">DEFAULTS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">EnvVars</span><span class="o">.</span><span class="n">PYIEM_IEM_HOSTNAME</span><span class="p">:</span> <span class="s2">"iem.weather.im"</span><span class="p">,</span>
+    <span class="n">EnvVars</span><span class="o">.</span><span class="n">PYIEM_MEMCACHED_SERVER</span><span class="p">:</span> <span class="s2">"iem-memcached:11211"</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_helper</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">EnvVars</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Fetch the value of an environment variable, falling back to the default</span>
+<span class="sd">       if unset.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        key (EnvVars): The environment variable key to fetch.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        str: The value of the environment variable, or the default if unset.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="n">key</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">DEFAULTS</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
+
+
+<div class="viewcode-block" id="get_iem_hostname">
+<a class="viewcode-back" href="../../api/pyiem.envvars.html#pyiem.envvars.get_iem_hostname">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_iem_hostname</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Fetch the IEM hostname from the environment."""</span>
+    <span class="k">return</span> <span class="n">_helper</span><span class="p">(</span><span class="n">EnvVars</span><span class="o">.</span><span class="n">PYIEM_IEM_HOSTNAME</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_memcached_server">
+<a class="viewcode-back" href="../../api/pyiem.envvars.html#pyiem.envvars.get_memcached_server">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_memcached_server</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Fetch the memcached server from the environment."""</span>
+    <span class="k">return</span> <span class="n">_helper</span><span class="p">(</span><span class="n">EnvVars</span><span class="o">.</span><span class="n">PYIEM_MEMCACHED_SERVER</span><span class="p">)</span></div>
 
 </pre></div>
 
