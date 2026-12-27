@@ -3,6 +3,7 @@
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
+from pyiem.envvars import get_iem_hostname
 from pyiem.nws.ugc import ugcs_to_text
 from pyiem.nws.vtec import VTEC, get_action_string, get_ps_string
 from pyiem.reference import TWEET_CHARS
@@ -125,7 +126,7 @@ def _get_jabbers(
                 "ptype": vtec.phenomena,
                 "twitter": "",
                 "twitter_media": (
-                    "https://mesonet.agron.iastate.edu/plotting/auto/plot/"
+                    f"https://{get_iem_hostname()}/plotting/auto/plot/"
                     f"208/network:WFO::wfo:{wfo4}::"
                     f"year:{linkyear}::phenomenav:{vtec.phenomena}::"
                     f"significancev:{vtec.significance}::"

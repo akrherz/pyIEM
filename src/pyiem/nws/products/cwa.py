@@ -6,6 +6,7 @@ from typing import Tuple
 
 from shapely.geometry import LineString, Point, Polygon
 
+from pyiem.envvars import get_iem_hostname
 from pyiem.models.cwa import CWAModel
 from pyiem.nws.product import TextProduct
 from pyiem.nws.ugc import str2time
@@ -270,13 +271,12 @@ class CWAProduct(TextProduct):
         if data is None:
             return []
         apurl = (
-            "https://mesonet.agron.iastate.edu/plotting/auto/plot/226/"
+            f"https://{get_iem_hostname()}/plotting/auto/plot/226/"
             f"network:CWSU::cwsu:{data.center}::num:{data.num}::"
             f"issue:{data.issue:%Y-%m-%d%%20%H%M}::_r:86.png"
         )
         texturl = (
-            "https://mesonet.agron.iastate.edu/"
-            f"p.php?pid={self.get_product_id()}"
+            f"https://{get_iem_hostname()}/p.php?pid={self.get_product_id()}"
         )
         till = f"{data.expire:%-d %b %H%M}Z"
         text = (

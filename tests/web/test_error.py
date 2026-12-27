@@ -5,6 +5,7 @@ import random
 import pytest
 
 from pyiem import webutil
+from pyiem.envvars import get_iem_hostname
 from pyiem.web.error import application
 
 
@@ -27,7 +28,7 @@ def test_error404_without_referer_no_errorlog(monkeypatch, wsgi_client):
 
     # Need to patch emit_to_sidedoor to capture any error log attempts
     monkeypatch.setattr(webutil, "emit_to_sidedoor", fake_emit_to_sidedoor)
-    eo = {"REMOTE_ADDR": "100.1.1.1", "HTTP_HOST": "mesonet.agron.iastate.edu"}
+    eo = {"REMOTE_ADDR": "100.1.1.1", "HTTP_HOST": get_iem_hostname()}
     c = wsgi_client(application)
     resp = c.get("/?q=1", environ_overrides=eo)
     assert resp.status_code == 404
@@ -46,7 +47,7 @@ def test_error404_with_google_referer(monkeypatch, wsgi_client):
     monkeypatch.setattr(webutil, "emit_to_sidedoor", fake_emit_to_sidedoor)
     eo = {
         "REMOTE_ADDR": "100.1.1.1",
-        "HTTP_HOST": "mesonet.agron.iastate.edu",
+        "HTTP_HOST": get_iem_hostname(),
         "HTTP_REFERER": "http://www.google.com/",
     }
     c = wsgi_client(application)
@@ -67,7 +68,7 @@ def test_error404_with_referer(monkeypatch, wsgi_client):
     monkeypatch.setattr(webutil, "emit_to_sidedoor", fake_emit_to_sidedoor)
     eo = {
         "REMOTE_ADDR": "100.1.1.1",
-        "HTTP_HOST": "mesonet.agron.iastate.edu",
+        "HTTP_HOST": get_iem_hostname(),
         "HTTP_REFERER": "http://example.com/",
     }
     c = wsgi_client(application)
@@ -79,7 +80,7 @@ def test_error404_with_referer(monkeypatch, wsgi_client):
 def test_error404(random_ipv4: str, wsgi_client):
     """Test basic handling of errors coming from the IEM webfarm."""
 
-    eo = {"REMOTE_ADDR": random_ipv4, "HTTP_HOST": "mesonet.agron.iastate.edu"}
+    eo = {"REMOTE_ADDR": random_ipv4, "HTTP_HOST": get_iem_hostname()}
     c = wsgi_client(application)
     resp = c.get("/?q=1", environ_overrides=eo)
     assert resp.status_code == 404
@@ -87,7 +88,7 @@ def test_error404(random_ipv4: str, wsgi_client):
 
 def test_archivere_handler(random_ipv4: str, wsgi_client):
     """Test the archive handler."""
-    eo = {"REMOTE_ADDR": random_ipv4, "HTTP_HOST": "mesonet.agron.iastate.edu"}
+    eo = {"REMOTE_ADDR": random_ipv4, "HTTP_HOST": get_iem_hostname()}
     c = wsgi_client(application)
     resp = c.get(
         "/archive/data/2020/01/01/foo_20200101_0000", environ_overrides=eo
@@ -97,7 +98,7 @@ def test_archivere_handler(random_ipv4: str, wsgi_client):
 
 def test_archivere_invalid_timestamp(random_ipv4: str, wsgi_client):
     """Test the archive handler."""
-    eo = {"REMOTE_ADDR": random_ipv4, "HTTP_HOST": "mesonet.agron.iastate.edu"}
+    eo = {"REMOTE_ADDR": random_ipv4, "HTTP_HOST": get_iem_hostname()}
     c = wsgi_client(application)
     resp = c.get(
         "/archive/data/2020/01/01/foo_20200231_000000", environ_overrides=eo
@@ -107,7 +108,7 @@ def test_archivere_invalid_timestamp(random_ipv4: str, wsgi_client):
 
 def test_archivere_future_timestamp(random_ipv4: str, wsgi_client):
     """Test the archive handler."""
-    eo = {"REMOTE_ADDR": random_ipv4, "HTTP_HOST": "mesonet.agron.iastate.edu"}
+    eo = {"REMOTE_ADDR": random_ipv4, "HTTP_HOST": get_iem_hostname()}
     c = wsgi_client(application)
     resp = c.get(
         "/archive/data/2020/01/01/foo_20990101_000000", environ_overrides=eo
@@ -117,7 +118,7 @@ def test_archivere_future_timestamp(random_ipv4: str, wsgi_client):
 
 def test_wms_handler(random_ipv4: str, wsgi_client):
     """Test the WMS handler."""
-    eo = {"REMOTE_ADDR": random_ipv4, "HTTP_HOST": "mesonet.agron.iastate.edu"}
+    eo = {"REMOTE_ADDR": random_ipv4, "HTTP_HOST": get_iem_hostname()}
     c = wsgi_client(application)
     resp = c.get("/?q=1&service=WMS", environ_overrides=eo)
     assert resp.status_code == 400
@@ -129,7 +130,7 @@ def test_log_request_error(random_ipv4: str, wsgi_client):
     eo = {
         "REMOTE_ADDR": random_ipv4,
         "HTTP_REFERER": "http://example.com/\x00",
-        "HTTP_HOST": "mesonet.agron.iastate.edu",
+        "HTTP_HOST": get_iem_hostname(),
     }
     c = wsgi_client(application)
     resp = c.get("/?q=1", environ_overrides=eo)
@@ -141,7 +142,7 @@ def test_405_handler(random_ipv4: str, wsgi_client):
     eo = {
         "REMOTE_ADDR": random_ipv4,
         "REDIRECT_STATUS": "405",
-        "HTTP_HOST": "mesonet.agron.iastate.edu",
+        "HTTP_HOST": get_iem_hostname(),
     }
     c = wsgi_client(application)
     resp = c.post("/?q=1", environ_overrides=eo)

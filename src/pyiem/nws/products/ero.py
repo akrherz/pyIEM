@@ -12,11 +12,10 @@ from datetime import datetime, timezone
 from metpy.units import units
 from shapely.geometry import MultiPolygon
 
+from pyiem.envvars import get_iem_hostname
 from pyiem.nws.product import TextProduct
 from pyiem.nws.products.spcpts import SPCOutlook as Outlook
 from pyiem.nws.products.spcpts import SPCOutlookCollection as OutlookCollection
-
-# Local
 from pyiem.reference import txt2drct
 from pyiem.util import LOG, load_geodf
 
@@ -149,7 +148,7 @@ def jabber_messages(valid, outlook_collections) -> list:
         "t220": "cwa",
     }
     twmedia = (
-        "https://mesonet.agron.iastate.edu/plotting/auto/plot/220/"
+        f"https://{get_iem_hostname()}/plotting/auto/plot/220/"
         "cat:categorical::which:%(day)s%(cat)s::t:%(t220)s::network:WFO::"
         "wfo:%(wfo)s::_r:86::"
         f"csector:conus::valid:{valid.strftime('%Y-%m-%d %H%M')}"

@@ -42,8 +42,7 @@ Environment variables used by this library
 
 | Variable Name | Description | Default |
 | --- | --- | --- |
-| `CARTOPY_DATA_DIR` | Standard variable typically already defined with cartopy | None |
-| `CARTOPY_OFFLINE_SHARED` | Directory holding cartopy's data | None |
+| `PYIEM_IEM_HOSTNAME` | HTTP servername to find IEM | `iem.weather.im` |
 | `PYIEM_MEMCACHED_SERVER` | server:port for memcached | `iem-memcached:11211` |
 
 How to use NWS product ingestors

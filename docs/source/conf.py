@@ -4,6 +4,7 @@
 from datetime import date
 
 import pyiem
+from pyiem.envvars import get_iem_hostname
 
 # -- Project information -----------------------------------------------------
 
@@ -99,7 +100,7 @@ html_theme_options = {
     "icon_links": [
         {
             "name": "IEM",
-            "url": "https://mesonet.agron.iastate.edu",
+            "url": f"https://{get_iem_hostname()}",
             "icon": "fa-solid fa-cloud-sun",
         },
     ],

@@ -3,6 +3,7 @@
 import re
 from datetime import date, datetime
 
+from pyiem.envvars import get_iem_hostname
 from pyiem.exceptions import CLIException
 from pyiem.nws.product import TextProduct
 from pyiem.observation import Observation
@@ -599,7 +600,7 @@ class CLIProduct(TextProduct):
                 f"{data['cli_valid']:%b %-d} Climate Report</a>: {msg}"
             )
             xtra["twitter_media"] = (
-                "https://mesonet.agron.iastate.edu/plotting/auto/plot/218/"
+                f"https://{get_iem_hostname()}/plotting/auto/plot/218/"
                 f"network:NWSCLI::station:{data['db_station']}::"
                 f"date:{data['cli_valid'].strftime('%Y-%m-%d')}::"
                 f"_:{self.get_product_id()}.png"

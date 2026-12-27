@@ -6,6 +6,7 @@ from datetime import timedelta, timezone
 from urllib.parse import quote
 
 from pyiem import reference
+from pyiem.envvars import get_iem_hostname
 from pyiem.reference import TRACE_VALUE
 from pyiem.util import html_escape
 
@@ -312,7 +313,7 @@ class LSR:
             "lat": str(self.get_lat()),
             "long": str(self.get_lon()),
             "twitter_media": (
-                "https://mesonet.agron.iastate.edu/plotting/auto/plot/242/"
+                f"https://{get_iem_hostname()}/plotting/auto/plot/242/"
                 f"pid:{self.product.get_product_id()}"
                 f"::_:{quote(self.city)}.png"
             ),

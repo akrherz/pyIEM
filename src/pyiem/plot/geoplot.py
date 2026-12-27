@@ -46,6 +46,7 @@ from scipy.interpolate import NearestNDInterpolator
 from scipy.signal import convolve2d
 from shapely.geometry import shape
 
+from pyiem.envvars import get_iem_hostname
 from pyiem.plot.colormaps import radar_ptype, stretch_cmap
 from pyiem.plot.textcollider import TextCollider
 from pyiem.plot.use_agg import figure
@@ -293,7 +294,7 @@ class MapPlot:
         if isinstance(valid, (date, datetime)):
             valid = valid.strftime("%Y-%m-%d")
             params["date"] = valid
-        url = "http://mesonet.agron.iastate.edu/geojson/usdm.py"
+        url = f"http://{get_iem_hostname()}/geojson/usdm.py"
         try:
             resp = requests.get(url, params=params, timeout=30)
             resp.raise_for_status()
@@ -1434,8 +1435,7 @@ class MapPlot:
         if hasattr(valid, "tzinfo"):
             valid = valid.astimezone(timezone.utc)
         url = (
-            "https://mesonet.agron.iastate.edu/"
-            "api/1/iowa_winter_roadcond.geojson"
+            f"https://{get_iem_hostname()}/api/1/iowa_winter_roadcond.geojson"
         )
         tstamp = valid.strftime("%Y-%m-%d %H:%M")
         try:

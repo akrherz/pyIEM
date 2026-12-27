@@ -4,6 +4,7 @@ import datetime
 
 import pytest
 
+from pyiem.envvars import get_iem_hostname
 from pyiem.nws.products import cli
 from pyiem.nws.products import parser as cliparser
 from pyiem.nws.products.cli import CLIException, get_number
@@ -292,7 +293,7 @@ def test_180208_issue56_tweetmissing():
     )
     assert j[0][2]["twitter"] == ans
     ans = (
-        "https://mesonet.agron.iastate.edu/plotting/auto/plot/218/"
+        f"https://{get_iem_hostname()}/plotting/auto/plot/218/"
         "network:NWSCLI::station:KFFC::date:2014-10-03::"
         "_:201410032032-KFFC-CDUS42-CLIFFC.png"
     )

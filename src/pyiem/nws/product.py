@@ -9,6 +9,7 @@ from shapely.geometry import MultiPolygon, Polygon
 from shapely.wkt import dumps
 
 from pyiem import reference
+from pyiem.envvars import get_iem_hostname
 from pyiem.exceptions import InvalidPolygon, TextProductException
 from pyiem.nws import hvtec, ugc
 from pyiem.nws.ugc import ugcs_to_text
@@ -755,7 +756,7 @@ class TextProduct(WMOProduct):
         if self.segments and self.segments[0].sbw:
             # Generic product has a polygon, so we add special twitter message
             xtra["twitter_media"] = (
-                "https://mesonet.agron.iastate.edu/plotting/auto/plot/227/"
+                f"https://{get_iem_hostname()}/plotting/auto/plot/227/"
                 f"pid:{self.get_product_id()}::segnum:0.png"
             )
         if (

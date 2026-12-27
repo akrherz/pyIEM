@@ -17,6 +17,7 @@ import numpy as np
 import pytest
 
 from pyiem import util
+from pyiem.envvars import get_iem_hostname
 from pyiem.reference import ISO8601
 
 
@@ -88,7 +89,7 @@ def test_insert_nan(dbcursor):
 def test_web2ldm():
     """Test that we can ingest something and insert it."""
     assert util.web2ldm(
-        "http://mesonet.agron.iastate.edu/robots.txt",
+        f"http://{get_iem_hostname()}/robots.txt",
         str(util.utc()),
         md5_from_name=True,
         pqinsert="true",
@@ -99,7 +100,7 @@ def test_web2ldm_dup():
     """Test that we fail when inserting a duplicate."""
     pqstr = str(util.utc())
     assert not util.web2ldm(
-        "http://mesonet.agron.iastate.edu/robots.txt",
+        f"http://{get_iem_hostname()}/robots.txt",
         pqstr,
         pqinsert="Boghs",
         md5_from_name=True,
@@ -109,7 +110,7 @@ def test_web2ldm_dup():
 def test_web2ldm_failed():
     """Test for graceful failure when pqinsert fails."""
     assert not util.web2ldm(
-        "http://mesonet.agron.iastate.edu/robots.txt",
+        f"http://{get_iem_hostname()}/robots.txt",
         "Blah",
         md5_from_name=True,
         pqinsert="cat",

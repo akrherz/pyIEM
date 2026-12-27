@@ -30,6 +30,7 @@ import requests
 
 # NB: careful with circular imports!
 from pyiem import database
+from pyiem.envvars import get_iem_hostname
 
 SEQNUM = re.compile(r"^[0-9]{3}\s?$")
 # Setup a default logging instance for this module
@@ -631,7 +632,7 @@ def archive_fetch(
         yield localfn
         return
 
-    url = f"http://mesonet.agron.iastate.edu/archive/data/{partialpath}"
+    url = f"https://{get_iem_hostname()}/archive/data/{partialpath}"
 
     tmp = None
     suffix = "." + os.path.basename(partialpath).split(".")[-1]
