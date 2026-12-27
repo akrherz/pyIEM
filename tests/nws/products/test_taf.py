@@ -1,13 +1,11 @@
 """Test TAF Parsing"""
 
-# Third Party
 import pytest
 
+from pyiem.envvars import get_iem_hostname
 from pyiem.nws.products import parser as tafparser
 from pyiem.nws.products.taf import parser as real_tafparser
 from pyiem.reference import TAF_VIS_OVER_6SM
-
-# Local
 from pyiem.util import get_test_file, utc
 
 
@@ -230,7 +228,7 @@ def test_parse():
     assert j[0][0] == ans
     assert "TAFJFK" in j[0][2]["channels"].split(",")
     ans = (
-        "https://mesonet.agron.iastate.edu/plotting/auto/plot/219/"
+        f"https://{get_iem_hostname()}/plotting/auto/plot/219/"
         "station:KJFK::valid:2017-07-25%201341.png"
     )
     assert j[0][2]["twitter_media"] == ans

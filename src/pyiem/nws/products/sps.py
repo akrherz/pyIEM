@@ -4,6 +4,7 @@ import re
 from datetime import timedelta
 
 from pyiem import reference
+from pyiem.envvars import get_iem_hostname
 from pyiem.nws.product import TextProduct
 from pyiem.nws.ugc import ugcs_to_text
 
@@ -114,7 +115,7 @@ class SPSProduct(TextProduct):
             xtra = {
                 "product_id": self.get_product_id(),
                 "twitter_media": (
-                    "https://mesonet.agron.iastate.edu/plotting/auto/plot/217/"
+                    f"https://{get_iem_hostname()}/plotting/auto/plot/217/"
                     f"pid:{self.get_product_id()}::segnum:{segnum}.png"
                 ),
             }

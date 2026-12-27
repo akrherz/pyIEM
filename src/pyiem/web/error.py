@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from sqlalchemy.engine import Connection
 
 from pyiem.database import get_sqlalchemy_conn, sql_helper
+from pyiem.envvars import get_iem_hostname
 from pyiem.templates.iem import TEMPLATE
 from pyiem.util import utc
 from pyiem.webutil import error_log
@@ -18,8 +19,9 @@ IEM_VHOSTS = [
     "mesonet2.agron.iastate.edu",
     "mesonet3.agron.iastate.edu",
     "mesonet4.agron.iastate.edu",
+    "iem.weather.im",
 ]
-COWIMG = "https://mesonet.agron.iastate.edu/images/cow404.jpg"
+COWIMG = "https://iem.weather.im/images/cow404.jpg"
 ARCHIVE_BASE_RE = re.compile(r"^/archive/data/(\d{4})/(\d{2})/(\d{2})/")
 ARCHIVE_RE = re.compile(
     r"^/archive/data/(\d{4})/(\d{2})/(\d{2})/(.*)_(\d{8})_?(\d{2,4})"
@@ -75,7 +77,7 @@ def application(environ: dict, start_response: callable) -> list[bytes]:
         payload = (
             "This URL appears to be a Web Map Service request, which errored "
             "out.  Please review the documentation at "
-            "https://mesonet.agron.iastate.edu/ogc/"
+            f"https://{get_iem_hostname()}/ogc/"
         )
         start_response("400 Bad Request", [("Content-type", "text/plain")])
         return [payload.encode()]

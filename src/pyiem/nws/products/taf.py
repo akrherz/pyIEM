@@ -4,6 +4,7 @@ import re
 from datetime import datetime, timedelta
 
 from pyiem import reference
+from pyiem.envvars import get_iem_hostname
 from pyiem.models.taf import SkyCondition, TAFForecast, TAFReport, WindShear
 from pyiem.nws.product import TextProduct
 
@@ -317,7 +318,7 @@ class TAFProduct(TextProduct):
                 "product_id": self.get_product_id(),
                 "twitter": plain,
                 "twitter_media": (
-                    "https://mesonet.agron.iastate.edu/plotting/auto/plot/219/"
+                    f"https://{get_iem_hostname()}/plotting/auto/plot/219/"
                     f"station:{taf.station}::valid:"
                     f"{taf.valid.strftime('%Y-%m-%d%%20%H%M')}.png"
                 ),

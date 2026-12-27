@@ -3,6 +3,7 @@
 import pytest
 from shapely.geometry import Polygon
 
+from pyiem.envvars import get_iem_hostname
 from pyiem.nws.products.cwa import parser
 from pyiem.util import get_test_file, utc
 
@@ -311,7 +312,7 @@ def test_twoline():
     jmsgs = prod.get_jabbers("")
     ans = (
         "ZAB issues CWA 101 till 10 Mar 1746Z ... AREA OCNL LIFR CONDS CIG "
-        "BLW 005 IN BR . NM TX https://mesonet.agron.iastate.edu/p.php?"
+        f"BLW 005 IN BR . NM TX https://{get_iem_hostname()}/p.php?"
         "pid=202203101546-KZAB-FAUS21-CWAZAB"
     )
     assert jmsgs[0][2]["twitter"] == ans

@@ -14,6 +14,7 @@ from shapely.geometry import (
     Polygon,
 )
 
+from pyiem.envvars import get_iem_hostname
 from pyiem.nws.product import TextProduct
 from pyiem.nws.products._outlook_util import (
     CONUS,
@@ -649,7 +650,7 @@ class SPCPTS(TextProduct):
             "t220": "cwa",
         }
         twmedia = (
-            "https://mesonet.agron.iastate.edu/plotting/auto/plot/220/"
+            f"https://{get_iem_hostname()}/plotting/auto/plot/220/"
             "cat:categorical::which:%(day)s%(cat)s::t:%(t220)s::network:WFO::"
             "wfo:%(wfo)s::_r:86::"
             f"csector:conus::valid:{self.valid.strftime('%Y-%m-%d %H%M')}"

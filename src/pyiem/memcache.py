@@ -7,7 +7,6 @@ never breaks the caller.  Reads return a default and writes return ``False``.
 import functools
 import hashlib
 import json
-import os
 import time
 from collections.abc import Callable
 from typing import Any
@@ -15,7 +14,7 @@ from typing import Any
 from pymemcache.client.base import PooledClient
 from pymemcache.exceptions import MemcacheError
 
-from pyiem.envvars import EnvVars
+from pyiem.envvars import get_memcached_server
 from pyiem.util import LOG
 
 DEFAULT_SERVER = "iem-memcached:11211"
@@ -59,7 +58,7 @@ def get_memcache_client() -> PooledClient:
     variable as ``host:port``.  Construction is lazy, so no connection is made
     until the first command.
     """
-    server = os.getenv(EnvVars.PYIEM_MEMCACHED_SERVER, DEFAULT_SERVER)
+    server = get_memcached_server()
     host, _, port = server.partition(":")
     return PooledClient(
         (host, int(port or 11211)),

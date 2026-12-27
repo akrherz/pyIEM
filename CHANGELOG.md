@@ -8,6 +8,8 @@ All notable changes to this library are documented in this file.
 ### API Changes
 
 - Delete pyiem.autoplot as functionality moved downstream to akrherz/iem repo.
+- Rework `pyiem.envvars` to add deadicated helpers to fetch certain environment
+  variables.
 
 ### New Features
 

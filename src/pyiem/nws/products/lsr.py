@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from shapely.geometry import Point as ShapelyPoint
 
 from pyiem import reference
+from pyiem.envvars import get_iem_hostname
 from pyiem.nws.lsr import LSR, _icestorm_remark
 from pyiem.nws.product import TextProduct, TextProductException
 from pyiem.util import LOG, utc
@@ -93,7 +94,7 @@ class LSRProduct(TextProduct):
                 "channels": f"LSR{wfo}",
                 "twitter": text,
                 "twitter_media": (
-                    "https://mesonet.agron.iastate.edu/plotting/auto/plot/242/"
+                    f"https://{get_iem_hostname()}/plotting/auto/plot/242/"
                     f"pid:{self.get_product_id()}.png"
                 ),
             }

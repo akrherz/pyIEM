@@ -6,6 +6,7 @@ import datetime
 import pandas as pd
 import pytest
 
+from pyiem.envvars import get_iem_hostname
 from pyiem.nws.nwsli import NWSLI
 from pyiem.nws.products.vtec import _check_dup_ps
 from pyiem.nws.products.vtec import parser as _vtecparser
@@ -1472,7 +1473,7 @@ def test_tornado_emergency():
     )
     assert j[0][2]["twitter"] == ans
     ans = (
-        "https://mesonet.agron.iastate.edu/plotting/auto/plot/208/"
+        f"https://{get_iem_hostname()}/plotting/auto/plot/208/"
         "network:WFO::wfo:ICT::year:2012::phenomenav:TO::significancev:W"
         "::etn:35::valid:2012-04-15%200327::_r:86.png"
     )
@@ -1686,7 +1687,7 @@ def test_wcn():
     )
     assert j[0][2]["twitter"] == ans
     ans = (
-        "https://mesonet.agron.iastate.edu/plotting/auto/plot/208/network:"
+        f"https://{get_iem_hostname()}/plotting/auto/plot/208/network:"
         "WFO::wfo:DMX::year:2014::phenomenav:SV::significancev:W::etn:143::"
         "valid:2014-06-04%200331::_r:86.png"
     )

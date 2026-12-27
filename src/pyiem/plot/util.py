@@ -16,7 +16,6 @@ from pyproj import Transformer
 from shapely.geometry import MultiPolygon, Polygon
 
 from pyiem import reference
-from pyiem.envvars import EnvVars
 from pyiem.plot.colormaps import stretch_cmap
 from pyiem.reference import FIGSIZES, LATLON
 
@@ -80,9 +79,9 @@ def draw_features_from_shapefile(gp, name: str, **kwargs):
     else:
         shpfn = (
             Path(
-                os.environ.get(
-                    EnvVars.CARTOPY_OFFLINE_SHARED,
-                    os.environ.get(EnvVars.CARTOPY_DATA_DIR),
+                os.getenv(
+                    "CARTOPY_OFFLINE_SHARED",
+                    os.getenv("CARTOPY_DATA_DIR", ""),
                 )
             )
             / "shapefiles"
