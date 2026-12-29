@@ -260,6 +260,7 @@ lsr_events = {
     "RIP CURRENT": "P",
     "HIGH SURF": "P",
     "MISC MRN/SRF HZD": "P",
+    "MISC MRN/SRF HZ": "P",
     "TROPICAL STORM": "Q",
     "SNOW SQUALL": "q",
     "HEAVY RAIN": "R",
